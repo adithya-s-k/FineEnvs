@@ -274,7 +274,11 @@ def serve(host: str, port: int, workers: int) -> None:
     import uvicorn
 
     if os.environ.get("DESIGN_CANVAS_APPS", "").lower() == "daytona":
-        _prepare_daytona()  # once, here: workers then find the sandboxes instead of each creating them
+        try:
+            _prepare_daytona()  # once, here: workers then find the sandboxes instead of each creating them
+        except Exception as e:  # noqa: BLE001 - Daytona down (or out of credits) must not take the built-in editors down
+            print(f"[daytona] could not prepare the real apps, serving without them for now: {e!r:.500}",
+                  file=sys.stderr, flush=True)
     base = int(os.environ.get("DESIGN_CANVAS_WORKER_BASE_PORT", str(port + 100)))
     procs, urls = [], []
     for k in range(workers):

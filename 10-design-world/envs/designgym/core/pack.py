@@ -71,7 +71,9 @@ class TaskPack:
     # ------------------------------------------------------------ index
 
     def splits(self) -> list[str]:
-        return [s for s in SPLITS if s in self.manifest.get("splits", {})]
+        # a pack pulled with --splits (DESIGNGYM_PACK_SPLITS) holds only those splits' task files
+        return [s for s in SPLITS if s in self.manifest.get("splits", {})
+                and (self.root / "tasks" / f"{s}.jsonl").exists()]
 
     def count(self, split: str) -> int:
         if split not in self._tasks:
@@ -248,13 +250,14 @@ def load_pack(root: Path | str | None = None) -> TaskPack:
         return pack
 
 
-def pull_pack(out: Path | str | None = None, repo: str = DEFAULT_PACK_REPO, revision: str | None = None,
+def pull_pack(out: Path | str | None = None, repo: str | None = None, revision: str | None = None,
               splits: list[str] | None = None) -> Path:
     """Download a task pack from a Hub dataset repo into `out` (default: the default pack directory).
 
     With `splits`, only those splits' tasks and designs are fetched (the fonts always are)."""
     from huggingface_hub import snapshot_download
 
+    repo = repo or DEFAULT_PACK_REPO  # `designgym pull` passes --repo's default, None
     out = Path(out or DEFAULT_PACK).expanduser()
     patterns = None
     if splits:
