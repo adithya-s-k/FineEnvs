@@ -17,7 +17,6 @@ tags:
 pretty_name: "FineProofEnvs ($split)"
 size_categories:
 - $size_category
-viewer: false
 ---
 
 [![View tasks in Harbor Visualiser](https://img.shields.io/badge/%F0%9F%A4%97%20Harbor%20Visualiser-View%20tasks-FFD21F?style=for-the-badge)](https://huggingface.co/spaces/HuggingFaceH4/harbor-visualiser?dataset=$repo)
