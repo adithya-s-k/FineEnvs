@@ -1,0 +1,36 @@
+# Project manifest. `tools/build_index.py` renders the root README table from it.
+name: design-world
+title: "DesignWorld"
+tagline: "Rebuild real graphic designs by computer use in six replica editors and the real Inkscape and Penpot (on Daytona), and Qwen3.6-35B-A3B trained to do it: 4.1 → 35.6 (SFT) → 41.7 (RL), 200-screenshot protocol."
+order: 10
+status: trained
+
+authors:
+  - name: Adithya S Kolavi
+    github: adithya-s-k
+    affiliation: Hugging Face
+
+hub:
+  org: FineEnvs
+  collection: FineEnvs/designworld-6b0d2eaea75522cac763304d
+  spaces:
+    - FineEnvs/designworld-env                    # OpenEnv server and playground; real apps in Daytona sandboxes
+    - FineEnvs/designworld-explorer     # browse the SFT trajectories and benchmark episodes
+  models:
+    - FineEnvs/DesignWorld-35B-RL                 # SFT model + 60 GRPO updates in the replicas, merged
+    - FineEnvs/DesignWorld-35B-SFT                # Qwen3.6-35B-A3B, full fine-tune on DesignWorld-SFT
+  datasets:
+    - FineEnvs/designworld-tasks                  # the task pack, about 2k designs
+    - perpetual-research/designworld-sft          # 16,140 SFT trajectories
+    - perpetual-research/designworld-bench        # 420 tasks (30 designs x 14 editors) and every model's scores
+
+envs:
+  - name: designgym
+    summary: "Rebuild a layered design by screenshots, mouse and keyboard (or tools / HTML) in 6 replica editors, Inkscape and Penpot; layer-level reward."
+    backend: daytona
+    tools: 14
+    frameworks:
+      openenv:
+        transport: http
+        verified: true
+        space: FineEnvs/designworld-env

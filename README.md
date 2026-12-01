@@ -58,6 +58,7 @@ results and README, plus the Hub repos it owns. They read in order but stand alo
 | **08** | **[FineProofEnvs: olympiad proofs with a rubric judge](./08-math-environments/fineproof/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Write a natural-language proof of an olympiad problem; an LLM judge grades it 0–7 against the problem's rubric, as in the QED-Nano recipe. | 1 | 1 | 0 | ✅ trained |
 | **08** | **[Scott Wu Math: the card game](./08-math-environments/scott-wu-math/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Make the target from every card once with + − × ÷: the 24 game, then the current year from eight cards, then any four-digit number from nine. | 1 | 1 | 1 | ✅ stable |
 | **09** | **[RetroEnv](./09-retroenv/)**<br><sub>by [Anindyadeep Sannigrahi](https://github.com/Anindyadeep), [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Plan retrosyntheses back to purchasable molecules, scored step by step against a frozen reaction library, and Qwen3.8-27B trained to do it. | 1 | 1 | 1 | ✅ trained |
+| **10** | **[DesignWorld](./10-design-world/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Rebuild real graphic designs by computer use in six replica editors and the real Inkscape and Penpot (on Daytona), and Qwen3.6-35B-A3B trained to do it: 4.1 → 35.6 (SFT) → 41.7 (RL), 200-screenshot protocol. | 1 | 1 | 1 | ✅ trained |
 <!-- END:projects -->
 
 <sub>Generated from each project's `project.yaml` by `tools/build_index.py`. Adding a project means
@@ -216,6 +217,19 @@ against the base model's 4. Both mixed-pool runs peak and then decline, and
 with RDKit, the reward breakdown, and all fifteen models side by side on the same molecule. Models,
 adapters, datasets and 174 GB of runs are in the
 [RetroEnv collection](https://huggingface.co/collections/FineEnvs/retroenv-6b0584ffc015c651084dc6ea).
+
+### [10 · DesignWorld](./10-design-world/) &nbsp;<sub>rebuild a real design in a real editor</sub>
+
+**Computer use on design software, scored on the layers.** The agent gets a target design and its parts and rebuilds
+it by mouse and keyboard in one of eight editors: six browser replicas of common design tools, and the real Inkscape
+and Penpot, run in [Daytona](https://www.daytona.io) sandboxes. On submit the env reads the editor's own document
+back and scores it against the design's layers. About 2k designs, adapted from the corpus introduced with CanvasVAE (Yamaguchi, ICCV 2021).
+
+Qwen3.6-35B-A3B fully fine-tuned and then trained with GRPO in the replicas goes from 4.1 to 35.6 (SFT) to **41.7**
+(RL) on 30 held-out designs across 14 editors, with the 200-screenshot history it was trained on; RL trained only in the replicas still adds +5.3 in the real apps. The env runs at
+[FineEnvs/designworld-env](https://huggingface.co/spaces/FineEnvs/designworld-env); models, data and the benchmark
+are in the [DesignWorld collection](https://huggingface.co/collections/FineEnvs/designworld-6b0d2eaea75522cac763304d)
+and linked from the [project README](./10-design-world/).
 
 > **More coming.** Each new project is another end-to-end recipe: an environment, a training run, and
 > the artifacts on the Hub. [Proposals and contributions welcome →](./CONTRIBUTING.md)
@@ -435,6 +449,7 @@ FineEnvs/
 ├── 07-simulation-environments/  a catalog of simulation environments: PortSimEnv v1–v5 and more
 ├── 08-math-environments/    math environments graded exactly, by Lean, or by a rubric judge
 ├── 09-retroenv/             retrosynthesis graded against a frozen reaction library
+├── 10-design-world/         rebuild real designs by computer use in replica and real design editors
 ├── content/
 │   ├── articles/            long-form sources (Astro → Docker Space)
 │   └── slides/              talk decks (Vite → static Space)
