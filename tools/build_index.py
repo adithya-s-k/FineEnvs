@@ -84,8 +84,8 @@ def render_credits(project: dict) -> str:
 
 def render_projects_table(projects: list[dict]) -> str:
     rows = [
-        "| # | Project | What you get | Envs | Frameworks | Deployed | Status |",
-        "|---|---|---|:--:|:--:|:--:|---|",
+        "| | # | Project | What you get | Envs | Frameworks | Deployed | Status |",
+        "|:--:|---|---|---|:--:|:--:|:--:|---|",
     ]
     for p in projects:
         folder = p["_dir"].relative_to(REPO_ROOT).as_posix()
@@ -99,8 +99,13 @@ def render_projects_table(projects: list[dict]) -> str:
             if spec.get("space")
         }
         status = STATUS_ICON.get(p.get("status", ""), p.get("status", ""))
+        top = folder.split("/", 1)[0]
+        icon = (
+            f'<a href="./{folder}/"><img src="./{top}/assets/brand/icon-256.png" alt="" width="48"></a>'
+            if (REPO_ROOT / top / "assets" / "brand" / "icon-256.png").exists() else ""
+        )
         rows.append(
-            f"| **{num}** | **[{p['title']}](./{folder}/)**{render_credits(p)} | {p['tagline']} "
+            f"| {icon} | **{num}** | **[{p['title']}](./{folder}/)**{render_credits(p)} | {p['tagline']} "
             f"| {len(envs)} | {len(frameworks)} | {len(spaces)} | {status} |"
         )
     return "\n".join(rows)

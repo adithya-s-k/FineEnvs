@@ -2,14 +2,14 @@
 
 # 00 · RL Environments 101
 
-<a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-guide">
-  <img src="../assets/social/blog-thumbnail.png" alt="The ultimate guide to RL environments" width="100%">
-</a>
-
 **Three environments. Six frameworks. Same logic, six dialects.**
 
 [![Hub](https://img.shields.io/badge/%F0%9F%A4%97%20Hub-HuggingEnvs-yellow)](https://huggingface.co/HuggingEnvs)
 [![Guide](https://img.shields.io/badge/Read-The%20Guide-blue)](https://huggingface.co/spaces/AdithyaSK/rl-environments-guide)
+
+<a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-guide">
+  <img src="../assets/social/blog-thumbnail.png" alt="The ultimate guide to RL environments" width="100%">
+</a>
 
 Take the **same environment** and reimplement it across six RL environment frameworks — OpenEnv, ORS,
 NeMo Gym, Verifiers, SkyRL Gym and GEM — so you can see, side by side, how each one models tools,

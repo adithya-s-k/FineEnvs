@@ -2,7 +2,7 @@ name: multi-harness-rl
 title: "SmolDataEnvs: multi-harness RL"
 tagline: "Train on SmolDataEnvs with SETA, native OpenCode or Harbor, using HF Jobs or Slurm."
 order: 5
-status: wip
+status: trained
 hub:
   org: FineEnvs
   collection: FineEnvs/smoldataenvs-multi-harness-rl

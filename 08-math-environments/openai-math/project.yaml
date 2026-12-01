@@ -3,7 +3,7 @@ name: openai-math
 title: "openai/math: research-level Lean proofs"
 tagline: "OpenAI's Comparator challenges as Harbor tasks: prove a research result in Lean 4, graded by Comparator in a separate sandbox."
 order: 8
-status: wip
+status: stable
 authors:
   - {name: Adithya S Kolavi, github: adithya-s-k, affiliation: Hugging Face}
 

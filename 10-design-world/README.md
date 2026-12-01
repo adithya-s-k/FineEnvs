@@ -2,14 +2,14 @@
 
 # 10 · DesignWorld
 
-<p align="center"><img src="https://huggingface.co/FineEnvs/DesignWorld-35B-RL/resolve/main/assets/banner.jpg" alt="DesignWorld" width="100%"></p>
-
 **Can a computer-use agent rebuild a real design in real design software?**
 
 > Built by Hugging Face's [FineEnvs](https://huggingface.co/FineEnvs) team in collaboration with
 > [Perpetual Research](https://perpetualresearch.si/designworld/). The real apps run in
 > [Daytona](https://www.daytona.io) sandboxes. [Blog](https://perpetualresearch.si/designworld/) ·
 > [Collection](https://huggingface.co/collections/FineEnvs/designworld-6b0d2eaea75522cac763304d)
+
+<p align="center"><img src="https://huggingface.co/FineEnvs/DesignWorld-35B-RL/resolve/main/assets/banner.jpg" alt="DesignWorld" width="100%"></p>
 
 In DesignWorld the agent gets
 a target design and its parts (images and copy) and rebuilds it in an editor, through screenshots, mouse and

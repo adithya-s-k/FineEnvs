@@ -2,7 +2,7 @@ name: smoldataenvs
 title: "SmolDataEnvs"
 tagline: "Data-analysis tasks, verified SFT traces and a single-turn GRPO tutorial on HF Jobs."
 order: 4
-status: wip
+status: stable
 hub:
   org: FineEnvs
   collection: FineEnvs/smoldataenvs

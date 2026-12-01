@@ -2,8 +2,6 @@
 
 <div align="center">
 
-<a href="https://huggingface.co/spaces/FineEnvs/simulation-rl-environments"><img src="../content/articles/simulation-rl-environments/app/public/og/og-image.png" alt="Simulation RL Environments: a dot-matrix globe linked to small simulation sandboxes for berth planning at the Port of Barcelona, rail, power grids, airports, deliveries and hospitals" width="100%"></a>
-
 <h1>Simulation environments</h1>
 
 <h3>Real work, rebuilt from its own records, as RL environments</h3>
@@ -15,6 +13,8 @@ agent deterministically, against a solver's reference rather than an LLM judge.<
 <a href="https://huggingface.co/collections/FineEnvs/simulation-rl-envs-6ac4eca150bd4b91790e2540"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Collection-Spaces%20%26%20datasets-FFD21E?style=for-the-badge&labelColor=1a1a1a" alt="The Simulation RL Envs collection" height="32"></a>
 <a href="https://github.com/adithya-s-k/FineEnvs/discussions/36"><img src="https://img.shields.io/badge/Discussion-Ideas%20%26%20new%20envs-8B5CF6?style=for-the-badge&logo=github&labelColor=1a1a1a" alt="GitHub discussion #36" height="32"></a>
 <a href="#add-your-environment"><img src="https://img.shields.io/badge/Contribute-Add%20your%20environment-3B82F6?style=for-the-badge&labelColor=1a1a1a" alt="Add your environment" height="32"></a>
+
+<a href="https://huggingface.co/spaces/FineEnvs/simulation-rl-environments"><img src="../content/articles/simulation-rl-environments/app/public/og/og-image.png" alt="Simulation RL Environments: a dot-matrix globe linked to small simulation sandboxes for berth planning at the Port of Barcelona, rail, power grids, airports, deliveries and hospitals" width="100%"></a>
 
 </div>
 
