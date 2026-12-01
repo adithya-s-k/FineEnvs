@@ -1,0 +1,4 @@
+# One row in the root README table for this catalog; its parts keep their own project.yaml.
+title: "Simulation environments"
+tagline: "Real operations rebuilt from their own records (Port of Barcelona dockings, a live port week, an airline storm day), graded against a proven optimum."
+status: stable

@@ -1,6 +1,6 @@
-<div align="center">
+<p align="center"><img src="./assets/brand/banner.jpg" alt="Multi-Harness RL, a FineEnvs environment" width="100%"></p>
 
-<a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl"><img src="./assets/banner.svg" alt="SmolDataEnvs: one model, three ways to train" width="100%"></a>
+<div align="center">
 
 # SmolDataEnvs: multi-harness RL
 
@@ -8,6 +8,8 @@
 [![Talk slides](https://img.shields.io/badge/Talk_slides-Kernel_Panic_Madrid-c4a1ff?style=for-the-badge&labelColor=142439)](https://huggingface.co/spaces/FineEnvs/multi-harness-rl-slides)
 [![Collection](https://img.shields.io/badge/Collection-Models_%26_environments-FFD21E?style=for-the-badge&labelColor=142439)](https://huggingface.co/collections/FineEnvs/smoldataenvs-multi-harness-rl-6abdfaaa8d74dacd481d5212)
 [![Try the playground](https://img.shields.io/badge/Try_it-SETA_playground-82d8b6?style=for-the-badge&labelColor=142439)](https://huggingface.co/spaces/FineEnvs/smoldataenv-multi-harness-whitebox)
+
+<a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl"><img src="./assets/banner.svg" alt="SmolDataEnvs: one model, three ways to train" width="100%"></a>
 
 </div>
 

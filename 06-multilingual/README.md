@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="Multilingual, a FineEnvs environment" width="100%"></p>
+
 <div align="center">
 
 <h1>Multilingual</h1>

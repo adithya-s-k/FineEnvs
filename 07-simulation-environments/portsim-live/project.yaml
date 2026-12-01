@@ -3,7 +3,7 @@ name: port-week
 title: "PortSimEnv v2–v5: live, marine, wind and lines"
 tagline: "Run a Port of Barcelona quay through a week as it unfolds, with live news, pilots and tugs, real wind and shipping lines that answer back."
 order: 7.1        # just after portsim-v1 (7), whose berth_core and dock-v1 weeks this part builds on
-status: wip
+status: stable
 authors:
   - {name: Edgar Arakelyan, github: earakely-scale, affiliation: Scale AI}
 

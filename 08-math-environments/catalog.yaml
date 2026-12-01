@@ -1,0 +1,4 @@
+# One row in the root README table for this catalog; its parts keep their own project.yaml.
+title: "Math environments"
+tagline: "Three ways to grade maths: an exact arithmetic answer, a kernel-checked Lean proof and a rubric-graded olympiad proof; a 2B prover trained 0.22 → 0.41."
+status: trained

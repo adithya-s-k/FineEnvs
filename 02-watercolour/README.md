@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="Watercolour, a FineEnvs environment" width="100%"></p>
+
 # Watercolour
 
 Train `Qwen/Qwen3.5-35B-A3B` to paint watercolours by writing

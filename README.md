@@ -42,29 +42,25 @@ Each numbered folder is a **self-contained, end-to-end project** — its own env
 results and README, plus the Hub repos it owns. They read in order but stand alone.
 
 <!-- BEGIN:projects -->
-| # | Project | What you get | Envs | Frameworks | Deployed | Status |
-|---|---|---|:--:|:--:|:--:|---|
-| **00** | **[RL Environments 101](./00-environments-101/)** | Three environments, six frameworks, side by side. | 3 | 6 | 8 | ✅ stable |
-| **01** | **[LaTeX OCR](./01-latex-ocr/)** | Train Qwen3-VL-2B to read math images into LaTeX, with a verifiable reward. | 1 | 1 | 1 | ✅ stable |
-| **02** | **[Watercolour](./02-watercolour/)** | Train Qwen3.5-35B-A3B to paint watercolours by writing p5.brush sketches, rewarded by an aesthetic preference model. | 1 | 1 | 0 | ✅ trained |
-| **03** | **[GeoGuesser](./03-geoguesser/)** | Drop a VLM at a random street corner on Earth and score it on kilometres of error. | 1 | 1 | 1 | ✅ stable |
-| **04** | **[SmolDataEnvs](./04-smoldataenvs/)** | Data-analysis tasks, verified SFT traces and a single-turn GRPO tutorial on HF Jobs. | 1 | 1 | 0 | 🚧 wip |
-| **05** | **[SmolDataEnvs: multi-harness RL](./05-multi-harness-rl/)** | Train on SmolDataEnvs with SETA, native OpenCode or Harbor, using HF Jobs or Slurm. | 3 | 1 | 0 | 🚧 wip |
-| **06** | **[Multilingual](./06-multilingual/)** | Document OCR over a million pages in 22 languages and speech recognition over 102, each behind one OpenEnv server, and Gemma 4 trained to read and hear Kannada. | 2 | 1 | 2 | ✅ trained |
-| **07** | **[PortSimEnv v1](./07-simulation-environments/portsim-v1/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub><br><sub>`agentenv` port by [Edgar Arakelyan](https://github.com/earakely-scale) (Scale AI)</sub> | Re-plan a broken week of container-ship dockings at the Port of Barcelona, graded against a proven optimum. | 1 | 2 | 1 | 🚧 wip |
-| **07** | **[PortSimEnv v2–v5: live, marine, wind and lines](./07-simulation-environments/portsim-live/)**<br><sub>by [Edgar Arakelyan](https://github.com/earakely-scale) (Scale AI)</sub> | Run a Port of Barcelona quay through a week as it unfolds, with live news, pilots and tugs, real wind and shipping lines that answer back. | 1 | 1 | 0 | 🚧 wip |
-| **07** | **[AirOpsEnv v1–v3: the storm day, the ops control center and its passengers](./07-simulation-environments/airopsenv/)**<br><sub>by [Edgar Arakelyan](https://github.com/earakely-scale) (Scale AI)</sub> | Run JetBlue through a real storm day, from one hub's desk to the whole network's control center, where two desks talk, then three with the passengers on board. | 1 | 1 | 0 | 🚧 wip |
-| **08** | **[openai/math: research-level Lean proofs](./08-math-environments/openai-math/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | OpenAI's Comparator challenges as Harbor tasks: prove a research result in Lean 4, graded by Comparator in a separate sandbox. | 1 | 1 | 0 | 🚧 wip |
-| **08** | **[FineProofEnvs: olympiad proofs with a rubric judge](./08-math-environments/fineproof/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Write a natural-language proof of an olympiad problem; an LLM judge grades it 0–7 against the problem's rubric, as in the QED-Nano recipe. | 1 | 1 | 0 | ✅ trained |
-| **08** | **[Scott Wu Math: the card game](./08-math-environments/scott-wu-math/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Make the target from every card once with + − × ÷: the 24 game, then the current year from eight cards, then any four-digit number from nine. | 1 | 1 | 1 | ✅ stable |
-| **09** | **[RetroEnv](./09-retroenv/)**<br><sub>by [Anindyadeep Sannigrahi](https://github.com/Anindyadeep), [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Plan retrosyntheses back to purchasable molecules, scored step by step against a frozen reaction library, and Qwen3.8-27B trained to do it. | 1 | 1 | 1 | ✅ trained |
-| **10** | **[DesignWorld](./10-design-world/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Rebuild real graphic designs by computer use in six replica editors and the real Inkscape and Penpot (on Daytona), and Qwen3.6-35B-A3B trained to do it: 4.1 → 35.6 (SFT) → 41.7 (RL), 200-screenshot protocol. | 1 | 1 | 1 | ✅ trained |
+| # | Project | What you get | Status |
+|:--:|:--:|---|---|
+| **00** | <a href="./00-environments-101/"><img src="./00-environments-101/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[RL Environments 101](./00-environments-101/)** | Three environments, six frameworks, side by side. | ✅ stable |
+| **01** | <a href="./01-latex-ocr/"><img src="./01-latex-ocr/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[LaTeX OCR](./01-latex-ocr/)** | Train Qwen3-VL-2B to read math images into LaTeX, with a verifiable reward. | ✅ stable |
+| **02** | <a href="./02-watercolour/"><img src="./02-watercolour/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[Watercolour](./02-watercolour/)** | Train Qwen3.5-35B-A3B to paint watercolours by writing p5.brush sketches, rewarded by an aesthetic preference model. | ✅ trained |
+| **03** | <a href="./03-geoguesser/"><img src="./03-geoguesser/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[GeoGuesser](./03-geoguesser/)** | Drop a VLM at a random street corner on Earth and score it on kilometres of error. | ✅ stable |
+| **04** | <a href="./04-smoldataenvs/"><img src="./04-smoldataenvs/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[SmolDataEnvs](./04-smoldataenvs/)** | Data-analysis tasks, verified SFT traces and a single-turn GRPO tutorial on HF Jobs. | ✅ stable |
+| **05** | <a href="./05-multi-harness-rl/"><img src="./05-multi-harness-rl/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[SmolDataEnvs: multi-harness RL](./05-multi-harness-rl/)** | Train on SmolDataEnvs with SETA, native OpenCode or Harbor, using HF Jobs or Slurm. | ✅ trained |
+| **06** | <a href="./06-multilingual/"><img src="./06-multilingual/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[Multilingual](./06-multilingual/)** | Document OCR over a million pages in 22 languages and speech recognition over 102, each behind one OpenEnv server, and Gemma 4 trained to read and hear Kannada. | ✅ trained |
+| **07** | <a href="./07-simulation-environments/"><img src="./07-simulation-environments/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[Simulation environments](./07-simulation-environments/)** | Real operations rebuilt from their own records (Port of Barcelona dockings, a live port week, an airline storm day), graded against a proven optimum. | ✅ stable |
+| **08** | <a href="./08-math-environments/"><img src="./08-math-environments/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[Math environments](./08-math-environments/)** | Three ways to grade maths: an exact arithmetic answer, a kernel-checked Lean proof and a rubric-graded olympiad proof; a 2B prover trained 0.22 → 0.41. | ✅ trained |
+| **09** | <a href="./09-retroenv/"><img src="./09-retroenv/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[RetroEnv](./09-retroenv/)**<br><sub>by [Anindyadeep Sannigrahi](https://github.com/Anindyadeep), [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Plan retrosyntheses back to purchasable molecules, scored step by step against a frozen reaction library, and Qwen3.8-27B trained to do it. | ✅ trained |
+| **10** | <a href="./10-design-world/"><img src="./10-design-world/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>**[DesignWorld](./10-design-world/)**<br><sub>by [Adithya S Kolavi](https://github.com/adithya-s-k) (Hugging Face)</sub> | Rebuild real graphic designs by computer use in six replica editors and the real Inkscape and Penpot (on Daytona), and Qwen3.6-35B-A3B trained to do it: 4.1 → 35.6 (SFT) → 41.7 (RL), 200-screenshot protocol. | ✅ trained |
 <!-- END:projects -->
 
 <sub>Generated from each project's `project.yaml` by `tools/build_index.py`. Adding a project means
 editing that manifest, not this table.</sub>
 
-### [00 · RL Environments 101](./00-environments-101/) &nbsp;<sub>3 environments · 6 frameworks · 8 live Spaces</sub>
+### <img src="./00-environments-101/assets/brand/icon-256.png" alt="" height="30" align="center"> [00 · RL Environments 101](./00-environments-101/) &nbsp;<sub>3 environments · 6 frameworks · 8 live Spaces</sub>
 
 **One env, six ways.** Three environments, each implemented six times — same logic, six framework
 dialects. Diff any two `server.py` files and the differences *are* the lesson.
@@ -78,7 +74,7 @@ dialects. Diff any two `server.py` files and the differences *are* the lesson.
 Across `openenv` · `ors` · `nemo_gym` · `verifiers` · `skyrl_gym` · `gem` — 18 implementations, 8 of
 them deployed as Spaces you can hit right now.
 
-### [01 · LaTeX OCR](./01-latex-ocr/) &nbsp;<sub>train a VLM against a served reward</sub>
+### <img src="./01-latex-ocr/assets/brand/icon-256.png" alt="" height="30" align="center"> [01 · LaTeX OCR](./01-latex-ocr/) &nbsp;<sub>train a VLM against a served reward</sub>
 
 **The full loop.** Project 00 shows you what an environment *is*; this one takes a single environment
 all the way to a trained model.
@@ -91,7 +87,7 @@ GPU you spin up in [one command](#quickstart); no cluster, no local GPU. The [en
 [HF Jobs scripts](./01-latex-ocr/train/) live together with reproducible smoke tests.
 Browse the [LaTeX OCR collection](https://huggingface.co/collections/FineEnvs/latex-ocr-6aa7ed8498b3ffd222ad1c8c) for the environment, model, dashboards, and run data.
 
-### [02 · Watercolour](./02-watercolour/) &nbsp;<sub>train against an aesthetic reward</sub>
+### <img src="./02-watercolour/assets/brand/icon-256.png" alt="" height="30" align="center"> [02 · Watercolour](./02-watercolour/) &nbsp;<sub>train against an aesthetic reward</sub>
 
 **RL over taste.** Project 01 trains against a verifiable reward. This one asks what happens when
 there is no correct answer at all.
@@ -103,7 +99,7 @@ hand-rated reference pool, so the reward is somebody's taste. Three reward mixes
 compared, every artifact published, and the full story in
 [the blog post](https://huggingface.co/blog/train-to-paint-with-code).
 
-### [03 · GeoGuesser](./03-geoguesser/) &nbsp;<sub>train a VLM to place itself on Earth</sub>
+### <img src="./03-geoguesser/assets/brand/icon-256.png" alt="" height="30" align="center"> [03 · GeoGuesser](./03-geoguesser/) &nbsp;<sub>train a VLM to place itself on Earth</sub>
 
 **A game as an environment.** Projects 01 and 02 score one shot. This one is multi-turn: the agent
 looks around, walks down the road, zooms on a sign, pins a candidate, and commits.
@@ -116,7 +112,7 @@ Ten hours on four A100s, or one GPU if you are in no hurry. Three training runs,
 redesigned once, and every measurement bug written down in
 [the article](https://huggingface.co/spaces/FineEnvs/geoguesser-article).
 
-### [04 · SmolDataEnvs](./04-smoldataenvs/) &nbsp;<sub>5.5K+ RL tasks in code and data science</sub>
+### <img src="./04-smoldataenvs/assets/brand/icon-256.png" alt="" height="30" align="center"> [04 · SmolDataEnvs](./04-smoldataenvs/) &nbsp;<sub>5.5K+ RL tasks in code and data science</sub>
 
 **A dataset, not a single run.** The first three projects each train one model against one
 environment. This one ships the environments: **5,394 verified data-analysis tasks** built from real
@@ -135,7 +131,7 @@ Browse the tasks in the
 [Harbor Visualiser](https://huggingface.co/spaces/HuggingFaceH4/harbor-visualiser?dataset=FineEnvs/SmolDataEnvs-harbor-train),
 or the whole [SmolDataEnvs collection](https://huggingface.co/collections/FineEnvs/smoldataenvs).
 
-### [05 · SmolDataEnvs: multi-harness RL](./05-multi-harness-rl/) &nbsp;<sub>one model, three ways to run the tool loop</sub>
+### <img src="./05-multi-harness-rl/assets/brand/icon-256.png" alt="" height="30" align="center"> [05 · SmolDataEnvs: multi-harness RL](./05-multi-harness-rl/) &nbsp;<sub>one model, three ways to run the tool loop</sub>
 
 **Same tasks, different harness.** Project 04 ships the tasks. This one trains on them while changing
 who runs the agent loop: TRL calling Python tools directly, native OpenCode in a sandbox, or Harbor
@@ -147,7 +143,7 @@ walks through the experiments, and the
 [collection](https://huggingface.co/collections/FineEnvs/smoldataenvs-multi-harness-rl-6abdfaaa8d74dacd481d5212)
 holds the Spaces, datasets and trained models.
 
-### [06 · Multilingual](./06-multilingual/) &nbsp;<sub>reading and hearing many languages, two servers</sub>
+### <img src="./06-multilingual/assets/brand/icon-256.png" alt="" height="30" align="center"> [06 · Multilingual](./06-multilingual/) &nbsp;<sub>reading and hearing many languages, two servers</sub>
 
 **Two corpora as environments.** [`ocr/`](./06-multilingual/ocr/) serves a million scanned pages in
 22 languages from a bucket as 11 million tasks, with Sarvam Indic OCR Bench beside them as evaluation
@@ -160,7 +156,7 @@ clips it never saw, but only once the trainer actually fed it the audio: TRL dro
 forward pass its loss comes from, and the project shows the fix and the numbers. Part of the
 [Multilingual Multimodal Envs](https://huggingface.co/collections/FineEnvs/multilingual-multimodal-envs-6ac0c27c137f93e0799603e4) collection.
 
-### [07 · Simulation environments](./07-simulation-environments/) &nbsp;<sub>a catalog of simulation environments and their evals</sub>
+### <img src="./07-simulation-environments/assets/brand/icon-256.png" alt="" height="30" align="center"> [07 · Simulation environments](./07-simulation-environments/) &nbsp;<sub>a catalog of simulation environments and their evals</sub>
 
 **Real-world work as an environment.** Each environment rebuilds one real job from the records it leaves
 behind and grades the agent once, deterministically, against an answer that can be proven best. The
@@ -185,7 +181,7 @@ Everything is in the [Simulation RL Envs collection](https://huggingface.co/coll
 and [the article](https://huggingface.co/spaces/FineEnvs/simulation-rl-environments) covers all of it.
 Built a simulation environment? [Add it to the catalog](./07-simulation-environments/#add-your-environment).
 
-### [08 · Math environments](./08-math-environments/) &nbsp;<sub>from mental arithmetic to research-level proofs</sub>
+### <img src="./08-math-environments/assets/brand/icon-256.png" alt="" height="30" align="center"> [08 · Math environments](./08-math-environments/) &nbsp;<sub>from mental arithmetic to research-level proofs</sub>
 
 **Three ways to grade maths.** A catalog of math environments, each explicit about how it grades:
 - [Scott Wu Math](./08-math-environments/scott-wu-math/) checks one arithmetic expression exactly.
@@ -200,7 +196,7 @@ Providers and a bucket. Reading the proofs shows new key ideas, and also that bo
 around a correct argument. The [blog post](https://huggingface.co/blog/FineEnvs/fineproofenvs-rl-2b-prover) tells the story. The model, the tasks, every eval attempt and the training logs are in the
 [Math Environments collection](https://huggingface.co/collections/FineEnvs/math-environments-6af40312bf237e3c32912840).
 
-### [09 · RetroEnv](./09-retroenv/) &nbsp;<sub>plan a synthesis back to molecules you can buy</sub>
+### <img src="./09-retroenv/assets/brand/icon-256.png" alt="" height="30" align="center"> [09 · RetroEnv](./09-retroenv/) &nbsp;<sub>plan a synthesis back to molecules you can buy</sub>
 
 **A verifier that does not hold the answer.** Given a target molecule, the agent works backwards
 through nine tools until every leaf is something a supplier sells. Each proposed reaction is checked
@@ -218,7 +214,7 @@ with RDKit, the reward breakdown, and all fifteen models side by side on the sam
 adapters, datasets and 174 GB of runs are in the
 [RetroEnv collection](https://huggingface.co/collections/FineEnvs/retroenv-6b0584ffc015c651084dc6ea).
 
-### [10 · DesignWorld](./10-design-world/) &nbsp;<sub>rebuild a real design in a real editor</sub>
+### <img src="./10-design-world/assets/brand/icon-256.png" alt="" height="30" align="center"> [10 · DesignWorld](./10-design-world/) &nbsp;<sub>rebuild a real design in a real editor</sub>
 
 **Computer use on design software, scored on the layers.** The agent gets a target design and its parts and rebuilds
 it by mouse and keyboard in one of eight editors: six browser replicas of common design tools, and the real Inkscape

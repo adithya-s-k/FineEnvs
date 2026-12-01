@@ -1,6 +1,6 @@
-<div align="center">
+<p align="center"><img src="./assets/brand/banner.jpg" alt="GeoGuesser, a FineEnvs environment" width="100%"></p>
 
-<img src="./assets/geoguesser_env.png" alt="The GeoGuesser environment: a street-level panorama with look, walk and zoom controls, a rollout trace, and a world map to place a pin on" width="100%">
+<div align="center">
 
 <h1>GeoGuesser</h1>
 
@@ -12,6 +12,8 @@
 <a href="https://huggingface.co/datasets/HuggingEnvs/geoguesser-tasks"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-Task%20splits-4F46E5?style=for-the-badge&labelColor=1a1a1a" alt="Task splits" height="32"></a>
 <a href="https://github.com/openenv/OpenEnv"><img src="https://img.shields.io/badge/framework-OpenEnv-3B82F6?style=for-the-badge&labelColor=1a1a1a" alt="OpenEnv" height="32"></a>
 <a href="https://huggingface.co/spaces/HuggingEnvs/geoguesser-article"><img src="https://img.shields.io/badge/%F0%9F%93%84%20Article-Read%20the%20write--up-10B981?style=for-the-badge&labelColor=1a1a1a" alt="Read the article" height="32"></a>
+
+<img src="./assets/geoguesser_env.png" alt="The GeoGuesser environment: a street-level panorama with look, walk and zoom controls, a rollout trace, and a world map to place a pin on" width="100%">
 
 </div>
 

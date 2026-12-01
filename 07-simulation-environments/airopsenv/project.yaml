@@ -3,7 +3,7 @@ name: airopsenv
 title: "AirOpsEnv v1–v3: the storm day, the ops control center and its passengers"
 tagline: "Run JetBlue through a real storm day, from one hub's desk to the whole network's control center, where two desks talk, then three with the passengers on board."
 order: 7.2        # just after portsim-live (7.1)
-status: wip
+status: stable
 authors:
   - {name: Edgar Arakelyan, github: earakely-scale, affiliation: Scale AI}
 

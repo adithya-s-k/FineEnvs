@@ -82,27 +82,42 @@ def render_credits(project: dict) -> str:
     return "".join(f"<br><sub>{line}</sub>" for line in lines)
 
 
-def render_projects_table(projects: list[dict]) -> str:
-    rows = [
-        "| # | Project | What you get | Envs | Frameworks | Deployed | Status |",
-        "|---|---|---|:--:|:--:|:--:|---|",
-    ]
+def project_rows(projects: list[dict]) -> list[dict]:
+    """One row per numbered folder. A folder with a `catalog.yaml` (07, 08) is a catalog of parts: its parts'
+    manifests collapse into one row titled by the catalog, with their envs, frameworks and Spaces combined."""
+    rows: dict[str, dict] = {}
     for p in projects:
         folder = p["_dir"].relative_to(REPO_ROOT).as_posix()
+        top = folder.split("/", 1)[0]
+        catalog = REPO_ROOT / top / "catalog.yaml"
+        if catalog.exists():
+            row = rows.get(top)
+            if row is None:
+                row = yaml.safe_load(catalog.read_text(encoding="utf-8"))
+                row.update(folder=top, envs=[], authors=None, catalog=True, order=p.get("order", 99))
+                rows[top] = row
+            row["envs"] += p.get("envs") or []
+        else:
+            rows[folder] = {**p, "folder": folder}
+    return sorted(rows.values(), key=lambda r: r.get("order", 99))
+
+
+def render_projects_table(projects: list[dict]) -> str:
+    rows = [
+        "| # | Project | What you get | Status |",
+        "|:--:|:--:|---|---|",
+    ]
+    for p in project_rows(projects):
+        folder = p["folder"]
         num = folder.split("-", 1)[0]
-        envs = p.get("envs") or []
-        frameworks = {f for e in envs for f in (e.get("frameworks") or {})}
-        spaces = {
-            spec["space"]
-            for e in envs
-            for spec in (e.get("frameworks") or {}).values()
-            if spec.get("space")
-        }
         status = STATUS_ICON.get(p.get("status", ""), p.get("status", ""))
-        rows.append(
-            f"| **{num}** | **[{p['title']}](./{folder}/)**{render_credits(p)} | {p['tagline']} "
-            f"| {len(envs)} | {len(frameworks)} | {len(spaces)} | {status} |"
+        icon_file = REPO_ROOT / folder / "assets" / "brand" / "icon-256.png"
+        icon = (
+            f'<a href="./{folder}/"><img src="./{folder}/assets/brand/icon-256.png" alt="" width="56" height="56"></a><br>'
+            if icon_file.exists() else ""
         )
+        credits = "" if p.get("catalog") else render_credits(p)
+        rows.append(f"| **{num}** | {icon}**[{p['title']}](./{folder}/)**{credits} | {p['tagline']} | {status} |")
     return "\n".join(rows)
 
 

@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="RetroEnv, a FineEnvs environment" width="100%"></p>
+
 # 09 · RetroEnv
 
 **The job: given a molecule, work backwards to molecules you can buy.**
