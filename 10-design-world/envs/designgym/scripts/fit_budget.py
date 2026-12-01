@@ -1,10 +1,10 @@
-"""Refit the per-editor action budget (designgym.core.budget.COEF) from scripted-expert GUI traces.
+"""Refit the per-editor action budget (designgym.core.budget.COEF) from successful GUI traces.
 
     python scripts/fit_budget.py path/to/*/cua.jsonl [--min-reward 0.98]
 
-Each input line is one cua-v1 trace. Its `meta` gives the editor (`skin`), the actions the expert spent
-(`actions`) and the element count (`n_elements`). The text / non-text split comes from the expert's opening plan,
-which the recorder writes as "Layers from the back: 8 pictures (...) and 2 texts (...)". Traces whose counts do not add
+Each input line is one cua-v1 trace. Its `meta` gives the editor (`skin`), the actions spent
+(`actions`) and the element count (`n_elements`). The text / non-text split comes from the trace's opening plan,
+which reads "Layers from the back: 8 pictures (...) and 2 texts (...)". Traces whose counts do not add
 up to `n_elements` are skipped. The script prints the fit per editor (actions = base + per_image * non-text +
 per_text * text), the spread of actual / predicted (pick the buffer from p95 / p99), and a COEF block to paste
 into core/budget.py.

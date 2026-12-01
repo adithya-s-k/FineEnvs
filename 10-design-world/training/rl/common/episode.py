@@ -56,7 +56,7 @@ class EpisodeConfig:
     max_chunks: int = 0  # >0: the episode ends (and is submitted) rather than open chunk max_chunks + 1
     submit_bonus: float = 0.0  # reward = grade x (1 + bonus) when the policy ended the episode itself
     budget: str = "fixed"  # "fixed": max_steps from the task row or max_turns; "auto": sized per design by the env
-    budget_buffer: float = 1.5  # with budget="auto": headroom over the scripted expert's expected actions
+    budget_buffer: float = 1.5  # with budget="auto": headroom over a reference solution's expected actions
 
     def chunk_bound(self) -> int:
         """Chunks an episode of `max_turns` one-screenshot turns produces: 1, plus one per window drop."""

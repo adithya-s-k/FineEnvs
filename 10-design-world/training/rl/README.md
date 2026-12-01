@@ -48,7 +48,7 @@ there, so without a bonus finishing early earns nothing and the policy drifts to
 `--submit-bonus b` the reward is `grade x (1 + b)` when the policy ended the episode itself (submit or Export) and the
 plain grade when the turn cap or the env's budget did (the env reports `submitted_by`). The bonus is a share of the
 grade, so submitting an empty canvas early earns nothing. With `--budget auto` the env sizes each episode's action
-budget to the design and editor (`reset(max_steps="auto")`: about 1.5x what the scripted expert spends on the same
+budget to the design and editor (`reset(max_steps="auto")`: about 1.5x what a reference solution spends on the same
 design, from the DesignWorld-SFT traces), and the turn cap becomes that budget, with `--max-turns` as the ceiling.
 Episode logs keep `grade_total` (the raw grade) next to `reward` (what was trained on), plus `policy_submitted`,
 `budget_ended`, `actions`, `max_steps`. Episode status: `completed` (policy), `budget` (env budget),

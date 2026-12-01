@@ -145,7 +145,7 @@ def main(argv=None) -> int:
                     "a real app's desktop start-up does not eat into the episode's time")
     ap.add_argument("--request-timeout", type=float, default=300.0)
     ap.add_argument("--max-steps", default=None, help="GUI action budget per episode, overriding the set's: a number, "
-                    "or 'auto' (1.5 x what the scripted expert spends on that design in that editor, core.budget)")
+                    "or 'auto' (1.5 x what a reference solution spends on that design in that editor, core.budget)")
     ap.add_argument("--message-timeout", type=float, default=300.0, help="seconds the env client waits for a server "
                     "reply (a real-app reset waits for a free desktop: at least 900 s; raise it when episodes "
                     "outnumber desktops)")

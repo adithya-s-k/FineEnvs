@@ -136,7 +136,7 @@ with MCPToolClient(base_url="http://127.0.0.1:8007").sync() as env:
 or a real app, below),
 `theme`, `file_dialog` (`mac` | `windows` | `linux`: the look of the file window images are opened from; random per `seed`),
 `coordinates` (`pixels`, or `normalized` for a 0-1000 grid), `max_steps` (an action count, or `"auto"` on the GUI
-surface: sized to the design and editor from the scripted expert's step counts, times `budget_buffer`, default 1.5;
+surface: sized to the design and editor from a reference solution's step counts, times `budget_buffer`, default 1.5;
 see `core/budget.py`, refit with `scripts/fit_budget.py`),
 `reward_mode` (`final`, or `dense` for per-edit score deltas that sum to the final score).
 

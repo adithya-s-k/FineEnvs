@@ -7,7 +7,7 @@ grades the result against the design's layers.
 **v1 is *Recreation-CUA*.** It has two parts: a frozen eval set and the harness that runs it. Every eval run is
 published as a computer-use (CUA) dataset in the `cua-v1` format.
 
-**v2 is *Recreation-CUA* as the DesignWorld-SFT traces were recorded:** the core30 tasks in 14 editors, every
+**v2 is *Recreation-CUA* in the full DesignWorld setting:** the core30 tasks in 14 editors, every
 episode frozen in full (editor look, file window, and a lived-in workspace of everyday file names, decoy pictures
 and documents), with no announced action budget. Run it with `bench/rollout.py` and publish with
 `bench/publish.py`.
