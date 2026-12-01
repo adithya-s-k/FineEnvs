@@ -14,7 +14,7 @@ A task is one design template. How it is played is chosen at reset: `mode`
 episode parameters, not separate tasks, so every split serves every variant and
 the Task API stays a plain list of designs.
 
-DesignGym's pack has the splits `sft` (2k designs), `rl` (2k more, disjoint)
+DesignGym's pack has the splits `sft` (the 1,296 designs of DesignWorld-SFT), `rl` (disjoint)
 and `test` (the frozen DesignWorldBench set). Download it from the Hub with
 `designgym pull` (or point DESIGN_CANVAS_PACK at a pack directory).
 """
