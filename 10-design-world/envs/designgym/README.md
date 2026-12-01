@@ -104,7 +104,7 @@ Measured locally (a load test, 4 workers, no errors):
 The router itself saturates one core at about 300–450 tool calls per second, so 4–6 workers is the useful range.
 
 On the Space [FineEnvs/designworld-env](https://huggingface.co/spaces/FineEnvs/designworld-env) (cpu-upgrade, 8 vCPU / 32 GB,
-4 workers × 48 sessions), tested from India, where the network round trip is about 0.22 s:
+4 workers × 48 sessions), measured from a client about 0.22 s of network round trip away:
 
 | Load | Result | Throughput | Step p50 / p95 |
 |---|---|---|---|

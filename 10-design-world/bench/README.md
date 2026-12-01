@@ -97,7 +97,7 @@ VLLM_BASE_URL=http://127.0.0.1:8000/v1 python bench/rollout.py --base-url <env s
     --episode-timeout 1800 --timeout-after-reset --request-timeout 2400 --message-timeout 3600 --out <dir>
 ```
 
-**Frontier protocol** (the frontier models' scores; DesignWorld-35B-RL 12.9 on it): the last 4 screenshots only,
+**Frontier protocol** (the frontier models' scores): the last 4 screenshots only,
 and the set's own limits, so no `--image-window`, `--max-tokens` or `--episode-timeout` overrides: 60 minutes from
 the reset, 400 turns, 1000 actions, 16000 output tokens per turn.
 

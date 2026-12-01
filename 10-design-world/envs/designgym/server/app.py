@@ -46,10 +46,10 @@ def create_server():
         env_name=ENV_NAME,
         max_concurrent_envs=int(os.environ.get("MAX_CONCURRENT_ENVS", "64")),
         gradio_builder=gradio_builder,
-        custom_tab_name="DesignGym",
+        custom_tab_name="DesignWorld",
         custom_tab_primary=True,
         show_default_tab=True,
-        title_override="DesignGym · OpenEnv",
+        title_override="DesignWorld Env · OpenEnv",
     )
     mount_editor(app, pack)
 

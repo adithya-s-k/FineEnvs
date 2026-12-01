@@ -223,11 +223,10 @@ adapters, datasets and 174 GB of runs are in the
 **Computer use on design software, scored on the layers.** The agent gets a target design and its parts and rebuilds
 it by mouse and keyboard in one of eight editors: six browser replicas of common design tools, and the real Inkscape
 and Penpot, run in [Daytona](https://www.daytona.io) sandboxes. On submit the env reads the editor's own document
-back and scores it against the design's layers. About 2k designs, from the CanvasVAE dataset (Yamaguchi, ICCV 2021).
+back and scores it against the design's layers. About 2k designs, adapted from the corpus introduced with CanvasVAE (Yamaguchi, ICCV 2021).
 
 Qwen3.6-35B-A3B fully fine-tuned and then trained with GRPO in the replicas goes from 4.1 to 35.6 (SFT) to **41.7**
-(RL) on 30 held-out designs across 14 editors, with the 200-screenshot history it was trained on (12.9 under the
-frontier protocol of 4 screenshots); RL trained only in the replicas still adds +5.3 in the real apps. The env runs at
+(RL) on 30 held-out designs across 14 editors, with the 200-screenshot history it was trained on; RL trained only in the replicas still adds +5.3 in the real apps. The env runs at
 [FineEnvs/designworld-env](https://huggingface.co/spaces/FineEnvs/designworld-env); models, data and the benchmark
 are in the [DesignWorld collection](https://huggingface.co/collections/FineEnvs/designworld-6b0d2eaea75522cac763304d)
 and linked from the [project README](./10-design-world/).

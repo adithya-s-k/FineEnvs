@@ -90,6 +90,152 @@ distance of the page. Replaying the expert trajectory scores 1.000 on every task
 """
 
 
+DAYTONA_SVG = ('<svg class="dw-lg" viewBox="0 0 275 287" aria-hidden="true"><g fill="currentColor">'
+               '<path d="M14.5584 193.736H114.275V227.925H14.5584V193.736Z"/><path d="M148.464 74.076H262.426V108.265H148.464V74.076Z"/><path d="M88.6338 84.6127L173.246 0L197.422 24.175L112.809 108.788L88.6338 84.6127Z"/><path d="M89.157 170.084L24.175 105.102L0 129.277L64.9819 194.259L89.157 170.084Z"/><path d="M174.629 217.911L106.133 286.407L81.9577 262.232L150.454 193.736L174.629 217.911Z"/><path d="M174.106 132.44L250.66 208.994L274.835 184.819L198.281 108.265L174.106 132.44Z"/><path d="M88.6338 48.434V131.057H54.4451L54.4451 48.434H88.6338Z"/><path d="M208.294 168.094V270.66H174.106V168.094H208.294Z"/></g></svg>')
+
+# The page's look, in the Perpetual Research style of the DesignWorld report: paper, ink, one accent, a serif for
+# headings. OpenEnv mounts this Blocks inside its own app and drops a nested Blocks' css=, so it travels as a
+# <style> tag; Gradio's own theme variables are overridden for light and dark alike (the page is always paper).
+STYLE = """
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Geist:wght@400;500;600&display=swap">
+<style>
+:root, .dark, .gradio-container {
+  --dw-paper: #e9e3d8; --dw-card: #f6f2ea; --dw-ink: #16150f; --dw-ink2: #4a463d; --dw-ink3: #8a8476;
+  --dw-hair: rgba(22,21,15,.16); --dw-acc: #d4502f;
+  --body-background-fill: var(--dw-paper); --background-fill-primary: var(--dw-paper);
+  --background-fill-secondary: var(--dw-card); --block-background-fill: transparent;
+  --block-border-color: var(--dw-hair); --block-border-width: 0px; --block-radius: 0px; --block-shadow: none;
+  --block-label-background-fill: transparent; --block-label-text-color: var(--dw-ink3); --block-label-border-width: 0px;
+  --block-title-text-color: var(--dw-ink2); --block-info-text-color: var(--dw-ink3);
+  --panel-background-fill: transparent; --panel-border-width: 0px;
+  --body-text-color: var(--dw-ink); --body-text-color-subdued: var(--dw-ink3);
+  --border-color-primary: var(--dw-hair); --border-color-accent: var(--dw-ink);
+  --input-background-fill: var(--dw-card); --input-background-fill-focus: #fff; --input-border-color: var(--dw-hair);
+  --input-border-color-focus: var(--dw-ink); --input-radius: 0px; --input-shadow: none; --input-shadow-focus: none;
+  --button-large-radius: 0px; --button-small-radius: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px;
+  --button-primary-background-fill: var(--dw-ink); --button-primary-background-fill-hover: #2e2b24;
+  --button-primary-text-color: #f6f1e8; --button-primary-border-color: var(--dw-ink);
+  --button-secondary-background-fill: transparent; --button-secondary-background-fill-hover: rgba(22,21,15,.06);
+  --button-secondary-text-color: var(--dw-ink); --button-secondary-border-color: var(--dw-ink);
+  --button-border-width: 1px; --button-shadow: none; --button-shadow-hover: none; --button-shadow-active: none;
+  --checkbox-background-color-selected: var(--dw-ink); --checkbox-border-color-selected: var(--dw-ink);
+  --checkbox-label-background-fill: transparent; --checkbox-label-background-fill-selected: var(--dw-card);
+  --checkbox-label-border-color: var(--dw-hair); --checkbox-label-border-color-selected: var(--dw-ink);
+  --checkbox-label-border-width: 1px; --checkbox-label-shadow: none;
+  --color-accent: var(--dw-acc); --color-accent-soft: rgba(212,80,47,.12); --link-text-color: var(--dw-ink);
+  --link-text-color-hover: var(--dw-acc); --link-text-color-visited: var(--dw-ink);
+  --code-background-fill: var(--dw-card); --table-border-color: var(--dw-hair); --table-even-background-fill: transparent;
+  --table-odd-background-fill: transparent; --loader-color: var(--dw-acc);
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif; --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+body, gradio-app, .gradio-container, .main, .wrap { background: var(--dw-paper) !important; color: var(--dw-ink); }
+.gradio-container { box-sizing: border-box !important; width: 100% !important; max-width: 1440px !important; margin: 0 auto !important; padding: 0 clamp(14px, 3vw, 40px) !important; overflow-x: clip; }
+.gradio-container h1 { font-family: "EB Garamond", Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.01em; }
+/* OpenEnv's own title and tabs above ours */
+.gradio-container > .main > .wrap > .contain > div > h1, .gradio-container .tab-wrapper button { font-family: var(--font); }
+.tab-wrapper { border-bottom: 1px solid var(--dw-ink) !important; }
+.tab-wrapper button, button[role="tab"] { font-family: var(--font) !important; font-size: 14px !important; color: var(--dw-ink3) !important; border-radius: 0 !important; }
+button[role="tab"][aria-selected="true"], .tab-wrapper button.selected { color: var(--dw-ink) !important; border-color: var(--dw-ink) !important; }
+.tab-container::after, .tab-wrapper .selected::after { background: var(--dw-ink) !important; }
+button.lg, button.md, button.sm { font-family: var(--font) !important; font-weight: 500 !important; letter-spacing: -.005em; box-shadow: none !important; }
+button.primary { border: 1px solid var(--dw-ink) !important; }
+#dw-submit { background: var(--dw-acc) !important; border-color: var(--dw-acc) !important; color: #fff !important; }
+#dw-submit:hover { filter: brightness(.94); }
+.prose, .md { color: var(--dw-ink) !important; }
+.prose code, .md code { background: var(--dw-card) !important; border: 1px solid var(--dw-hair); border-radius: 0 !important; }
+.prose table, .md table { border-collapse: collapse; }
+.prose th, .md th { color: var(--dw-ink3); font-weight: 500; border-bottom: 1px solid var(--dw-ink) !important; }
+.prose td, .md td { border-bottom: 1px solid var(--dw-hair) !important; }
+.label-accordion, .accordion, details { border: 0 !important; border-top: 1px solid var(--dw-hair) !important; border-radius: 0 !important; background: transparent !important; }
+.image-container, .image-frame, .upload-container { background: var(--dw-card) !important; }
+footer { opacity: .7; }
+.form, .gr-form { background: transparent !important; border: 0 !important; box-shadow: none !important; gap: 12px !important; }
+.form > div, .gr-form > div { background: transparent !important; }
+fieldset, .block.padded { background: transparent !important; }
+
+/* ── the header ── */
+.dw-hero { padding: clamp(22px, 4vw, 44px) 0 8px; font-family: var(--font); color: var(--dw-ink); }
+.dw-eyebrow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; font-size: 13px; color: var(--dw-ink2); }
+.dw-eyebrow span + span::before { content: "·"; margin-right: 14px; color: var(--dw-ink3); }
+.dw-title { margin: 0 !important; font: 400 clamp(46px, 3rem + 3vw, 96px)/.95 "EB Garamond", Georgia, serif !important; letter-spacing: -.025em; color: var(--dw-ink); }
+.dw-lede { max-width: 760px; margin: 28px 0 0; font: 400 clamp(19px, 1rem + .6vw, 24px)/1.35 "EB Garamond", Georgia, serif; color: var(--dw-ink); }
+.dw-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 22px; }
+.dw-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.dw-links a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--dw-ink); color: var(--dw-ink) !important; text-decoration: none !important; font-size: 13.5px; font-weight: 500; }
+.dw-links a:hover { background: var(--dw-ink); color: #f6f1e8 !important; }
+.dw-links a.is-quiet { border-color: var(--dw-hair); color: var(--dw-ink2) !important; }
+.dw-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(12px, 2vw, 28px); margin-top: 28px; }
+.dw-stats div { padding-top: 10px; border-top: 1px solid var(--dw-ink); }
+.dw-stats b { display: block; font: 400 clamp(28px, 1.2rem + 1.6vw, 44px)/1 var(--font); letter-spacing: -.03em; }
+.dw-stats span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--dw-ink3); }
+.dw-collab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px; padding: 14px 0; border-top: 1px solid var(--dw-hair); border-bottom: 1px solid var(--dw-hair); font-size: 13px; color: var(--dw-ink3); }
+.dw-collab a { display: inline-flex; align-items: center; gap: 8px; color: var(--dw-ink) !important; text-decoration: none !important; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.dw-collab a small { font-size: 13px; font-weight: 400; color: var(--dw-ink3); }
+.dw-hero .dw-collab img.dw-lg, .dw-hero .dw-collab svg.dw-lg { height: 22px !important; width: auto !important; max-width: none !important; margin: 0 !important; display: block; }
+.dw-hero .dw-collab img.dw-lg.is-pm { height: 15px !important; }
+.dw-collab a, .dw-collab span { white-space: nowrap; }
+.dw-lic { margin: 12px 0 0; font-size: 13px; color: var(--dw-ink2); }
+.dw-lic a { color: var(--dw-ink) !important; }
+
+/* ── the three steps ── */
+.dw-step { display: flex; align-items: baseline; gap: 12px; margin: clamp(26px, 4vw, 44px) 0 6px; padding-top: 12px; border-top: 1px solid var(--dw-ink); font-family: var(--font); }
+.dw-step b { font-size: 18px; font-weight: 600; letter-spacing: -.01em; color: var(--dw-ink); }
+.dw-step .dw-n { display: inline-grid !important; place-items: center; flex: none; width: 26px !important; height: 26px !important; border-radius: 999px !important; background: var(--dw-ink) !important; color: #f6f1e8 !important; font: 500 12.5px/1 var(--font) !important; transform: translateY(-2px); }
+.dw-step b { flex: none; }
+.dw-step .dw-hint { font-size: 13.5px; color: var(--dw-ink3); }
+#dw-task { padding: 12px 14px; background: var(--dw-card); border-left: 3px solid var(--dw-acc); }
+#dw-task p { margin: 0; }
+#dw-reward-card { padding: 12px 14px; background: var(--dw-card); }
+.dw-formula { font-family: var(--font); font-size: 13px; color: var(--dw-ink2); }
+.dw-formula { margin: 4px 0 0; line-height: 1.5; }
+
+@media (max-width: 760px) {
+  .dw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .dw-step .dw-hint { flex-basis: 100%; }
+  .dw-step { flex-wrap: wrap; }
+}
+</style>
+"""
+
+HERO = f"""
+<div class="dw-hero">
+  <p class="dw-eyebrow"><span>OpenEnv environment</span><span>DesignWorld</span><span>1 December 2026</span></p>
+  <h1 class="dw-title">DesignWorld Env</h1>
+  <p class="dw-lede">Rebuild a real graphic design from its parts, in a browser replica of a design editor or a real
+  app, through tool calls, one page of HTML, or mouse and keyboard. One renderer and one reward score every surface.</p>
+  <div class="dw-row">
+    <div class="dw-links">
+      <a href="https://perpetualresearch.si/designworld/" target="_blank" rel="noopener">Read the blog ↗</a>
+      <a href="https://huggingface.co/collections/FineEnvs/designworld-6b0d2eaea75522cac763304d" target="_blank" rel="noopener">Collection ↗</a>
+      <a href="https://github.com/adithya-s-k/FineEnvs/tree/main/10-design-world" target="_blank" rel="noopener">Code ↗</a>
+      <a class="is-quiet" href="/docs" target="_blank" rel="noopener">API docs ↗</a>
+    </div>
+  </div>
+  <div class="dw-stats">
+    <div><b>8</b><span>open editors: 6 replicas, Inkscape and Penpot</span></div>
+    <div><b>3</b><span>surfaces: tools, HTML, computer use</span></div>
+    <div><b>14</b><span>tools over MCP</span></div>
+    <div><b>1.000</b><span>the expert replay's score on every task</span></div>
+  </div>
+  <div class="dw-collab">
+    <span>Built by</span>
+    <a href="https://huggingface.co/FineEnvs" target="_blank" rel="noopener"><img class="dw-lg" src="https://perpetualresearch.si/logos/huggingface.svg" alt="">Hugging Face <small>FineEnvs team</small></a>
+    <span>in collaboration with</span>
+    <a href="https://perpetualresearch.si" target="_blank" rel="noopener"><img class="dw-lg is-pm" src="https://perpetualresearch.si/logos/perpetual-mark-dark.png" alt="">Perpetual Research</a>
+    <span>sandboxes by</span>
+    <a href="https://www.daytona.io" target="_blank" rel="noopener">{DAYTONA_SVG}Daytona</a>
+  </div>
+  <p class="dw-lic">6 more real apps (LibreOffice Impress and Draw, Scribus, ONLYOFFICE, PhotoCraft, draw.io) and hosted
+  evaluation are available to license: <a href="mailto:founders@vibemotion.ai?subject=DesignWorld%20environments">founders@vibemotion.ai</a>.</p>
+</div>
+"""
+
+
+def _step(n: int, title: str, hint: str) -> str:
+    return f'<div class="dw-step"><span class="dw-n">{n}</span><b>{title}</b><span class="dw-hint">{hint}</span></div>'
+
+
 def _b64_image(data: str) -> Image.Image:
     return Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB")
 
@@ -158,14 +304,14 @@ def build_ui(pack: TaskPack) -> gr.Blocks:
         # drops a nested Blocks' css.
         if not ep_id:
             return ("<div style='height:220px;display:flex;align-items:center;justify-content:center;"
-                    "opacity:.6;border:1px dashed #555;border-radius:8px'>Start a task to open the "
+                    "opacity:.6;border:1px dashed rgba(22,21,15,.3);background:#f6f2ea;color:#4a463d'>Start a task to open the "
                     "editor.</div>")
         src = f"/editor/?episode={ep_id}&skin={skin}"
         # Sized by its width at the editor's own 1280x800 shape, never by 100vh: on a Space the page sits in an
         # iframe the Hub grows to fit its content, so vh there is that iframe's height and the editor ran away.
         return (f"<div style='width:100%'><iframe src='{src}' title='DesignGym editor' "
                 f"style='display:block;width:100%;aspect-ratio:16/10;min-height:560px;max-height:880px;"
-                f"border:1px solid #444;border-radius:8px;"
+                f"border:1px solid #16150f;"
                 f"background:#fff' allow='clipboard-write'></iframe>"
                 f"<div style='text-align:right;margin-top:6px;font-size:12px'><a href='{src}' "
                 f"target='_blank' rel='noopener'>Open the editor in a new tab ↗</a></div></div>")
@@ -374,27 +520,27 @@ def build_ui(pack: TaskPack) -> gr.Blocks:
         # OpenEnv wraps this Blocks in its own app, which drops a nested css=;
         # a style tag still applies. It lets the playground (and the editor in
         # it) use the full window width instead of Gradio's centred column.
-        gr.HTML("<style>.gradio-container{max-width:100% !important;padding-left:16px !important;"
-                "padding-right:16px !important}.gradio-container .main,.gradio-container .wrap"
-                "{max-width:100% !important}</style>", padding=False)
-        gr.Markdown("# DesignGym — try it")
-        gr.Markdown(INTRO)
+        gr.HTML(STYLE + HERO, padding=False)
         episode = gr.State(None)
-        with gr.Row():
-            split = gr.Dropdown(splits, value=default_split, label="Split", scale=1)
-            index = gr.Number(value=0, precision=0, label="Task index", minimum=0, scale=1,
+        gr.HTML(_step(1, "Choose a task", "a design from the task pack, how to build it, and in which editor"),
+                padding=False)
+        with gr.Row(equal_height=False):
+            split = gr.Dropdown(splits, value=default_split, label="Split", scale=1, min_width=120)
+            index = gr.Number(value=0, precision=0, label="Task index", minimum=0, scale=1, min_width=120,
                               maximum=pack.count(default_split) - 1, info=index_range(default_split))
-            mode = gr.Radio(MODE_CHOICES, value="reference", label="Mode", scale=2)
-            surface = gr.Radio(SURFACE_CHOICES, value="tools", label="Surface", scale=2)
-            skin = gr.Dropdown(skin_choices("tools"), value="figma", label="Editor", scale=2,
+            mode = gr.Radio(MODE_CHOICES, value="reference", label="Mode", scale=2, min_width=260)
+            surface = gr.Radio(SURFACE_CHOICES, value="tools", label="Surface", scale=2, min_width=260)
+            skin = gr.Dropdown(skin_choices("tools"), value="figma", label="Editor", scale=2, min_width=220,
                                info="Real apps (Inkscape, Penpot) are listed under Computer use"
                                if apps_available()[0] else "Real apps are not set up on this server")
-        with gr.Row():
-            prev_btn = gr.Button("← Previous")
-            load_btn = gr.Button("Load index")
-            next_btn = gr.Button("Next →")
-            shuffle_btn = gr.Button("🎲 Shuffle task", variant="primary")
-        info = gr.Markdown("*No task yet — click “Shuffle task”.*")
+        with gr.Row(equal_height=True):
+            shuffle_btn = gr.Button("Shuffle a task", variant="primary", min_width=160)
+            prev_btn = gr.Button("← Previous", min_width=120)
+            load_btn = gr.Button("Load this index", min_width=140)
+            next_btn = gr.Button("Next →", min_width=120)
+        info = gr.Markdown("*No task yet: click “Shuffle a task”.*", elem_id="dw-task")
+        gr.HTML(_step(2, "Work on it", "in the live editor, by tool calls, as one HTML page, or replay the expert"),
+                padding=False)
 
         # The editor gets the whole width; everything else sits around it.
         with gr.Tabs():
@@ -442,22 +588,28 @@ def build_ui(pack: TaskPack) -> gr.Blocks:
                 traj_btn = gr.Button("Refresh")
                 traj = gr.JSON()
 
+        gr.HTML(_step(3, "Score it", "the target, the canvas as the grader sees it, and the reward"), padding=False)
         with gr.Row(equal_height=False):
-            with gr.Column(scale=1, min_width=260):
+            with gr.Column(scale=1, min_width=280):
                 target = gr.Image(label="Target (render of the ground truth)", type="pil",
                                   height=360, interactive=False)
                 brief = gr.Textbox(label="Design brief", lines=16, visible=False,
                                    interactive=False)
-            with gr.Column(scale=1, min_width=260):
+            with gr.Column(scale=1, min_width=280):
                 canvas = gr.Image(label="Current canvas (as scored)", type="pil", height=360,
                                   interactive=False)
-            with gr.Column(scale=1, min_width=260):
-                refresh_btn = gr.Button("↻ Re-render canvas")
+            with gr.Column(scale=1, min_width=280):
+                submit_btn = gr.Button("Submit and score", variant="primary", elem_id="dw-submit")
+                refresh_btn = gr.Button("Re-render the canvas")
                 read_app_btn = gr.Button("Read the document from the app", visible=False)
-                submit_btn = gr.Button("✅ Submit & score", variant="primary")
-                result = gr.Markdown("*Not submitted yet.*")
+                result = gr.Markdown("*Not submitted yet.*", elem_id="dw-reward-card")
+                gr.HTML('<p class="dw-formula">Reward = 0.60 · structure + 0.30 · visual + 0.05 · order + '
+                        '0.05 · background. An empty canvas scores 0; the expert’s replay scores 1.000.</p>',
+                        padding=False)
                 with gr.Accordion("Score breakdown (per element)", open=False):
                     details = gr.JSON()
+        gr.HTML(_step(4, "Under the hood", "assets, the real apps, the agent's instructions and the reward"),
+                padding=False)
         with gr.Accordion("Assets", open=False):
             assets = gr.Gallery(label="Assets (id under each)", columns=8, height=240,
                                 object_fit="contain", allow_preview=True)
@@ -467,6 +619,7 @@ def build_ui(pack: TaskPack) -> gr.Blocks:
         with gr.Accordion("Instructions the agent receives", open=False):
             instructions = gr.Markdown()
         with gr.Accordion("How the reward is computed", open=False):
+            gr.Markdown(INTRO)
             gr.Markdown(SCORING)
 
         outputs = [episode, index, info, target, brief, assets, editor, canvas, instructions, tool,

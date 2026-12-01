@@ -66,11 +66,11 @@ any OpenEnv client. To evaluate a model on the 8 open editors, see [`bench/`](be
 DesignWorld-35B is Qwen3.6-35B-A3B, fully fine-tuned on DesignWorld-SFT and then trained with GRPO in the six
 replicas only. Scores are the mean reward × 100 on DesignWorldBench: 30 held-out designs in all 14 editors.
 
-| Model | DesignWorld protocol (200-screenshot history, 30 min) | Frontier protocol (4 screenshots, 60 min) |
-|---|---:|---:|
-| Qwen3.6-35B-A3B (base) | 4.1 | |
-| DesignWorld-35B-SFT | 35.6 | |
-| DesignWorld-35B-RL | **41.7** | 12.9 (95% CI 11.9–13.9) |
+| Model | DesignWorld-Bench (200-screenshot history, 30 min) |
+|---|---:|
+| Qwen3.6-35B-A3B (base) | 4.1 |
+| DesignWorld-35B-SFT | 35.6 |
+| DesignWorld-35B-RL | **41.7** |
 
 RL ran in the replicas only, and it still helps in the real apps: on 30 held-out designs × 8 real apps the RL model
 gains **+5.3** over the SFT model (95% CI +3.0 to +7.9).
