@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="LaTeX OCR, a FineEnvs environment" width="100%"></p>
+
 # 01 · LaTeX OCR
 
 Train **Qwen3-VL-2B** to transcribe formula images into LaTeX with GRPO and an OpenEnv reward server.

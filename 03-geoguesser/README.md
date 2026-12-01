@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="GeoGuesser, a FineEnvs environment" width="100%"></p>
+
 <div align="center">
 
 <img src="./assets/geoguesser_env.png" alt="The GeoGuesser environment: a street-level panorama with look, walk and zoom controls, a rollout trace, and a world map to place a pin on" width="100%">

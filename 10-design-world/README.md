@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="DesignWorld, a FineEnvs environment" width="100%"></p>
+
 # 10 · DesignWorld
 
 <p align="center"><img src="https://huggingface.co/FineEnvs/DesignWorld-35B-RL/resolve/main/assets/banner.jpg" alt="DesignWorld" width="100%"></p>

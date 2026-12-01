@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="Math Envs, a FineEnvs environment" width="100%"></p>
+
 <div align="center">
 
 <h1>Math environments</h1>

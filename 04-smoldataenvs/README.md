@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./banner.png" alt="SmolDataEnvs" width="100%">
+<img src="./assets/brand/banner.jpg" alt="SmolDataEnvs, a FineEnvs environment" width="100%">
 
 # SmolDataEnvs
 

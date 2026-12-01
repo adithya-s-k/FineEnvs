@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="Simulation Envs, a FineEnvs environment" width="100%"></p>
+
 <div align="center">
 
 <a href="https://huggingface.co/spaces/FineEnvs/simulation-rl-environments"><img src="../content/articles/simulation-rl-environments/app/public/og/og-image.png" alt="Simulation RL Environments: a dot-matrix globe linked to small simulation sandboxes for berth planning at the Port of Barcelona, rail, power grids, airports, deliveries and hospitals" width="100%"></a>

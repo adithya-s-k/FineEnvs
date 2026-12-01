@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/banner.jpg" alt="Environments 101, a FineEnvs environment" width="100%"></p>
+
 # 00 · RL Environments 101
 
 <a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-guide">
