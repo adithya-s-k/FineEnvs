@@ -5,7 +5,7 @@ One schema, two views (two dataset configs):
 - `trajectories`: one row per episode, lossless. `messages` follows the OpenAI chat shape (system, user, assistant
   with `tool_calls`, tool results), `images` holds every screenshot in the order its `{"type": "image"}` part
   appears in `messages` (the TRL convention), and each message carries `trainable` (False for system/user/tool
-  messages and for deliberate slips the recorder masked).
+  messages and for turns marked not to train on).
 - `windows`: the same episodes cut into SFT rows the way the policy sees them at inference: screenshots beyond a
   window are replaced by a placeholder (images in the opening messages, i.e. the target, are never dropped), and
   each row trains only the assistant turns that were sampled with exactly that context. This is the rule the
@@ -304,7 +304,7 @@ licence is in `NOTICE.md`.
 | `editor` | struct | skin, theme, layout, file dialog look |
 | `task_id`, `mode`, `surface` | string | `mode` is `reference` (target image given) or `description` (text brief) |
 | `design_id`, `task_source` | string | the design (stable identity) and which task source the `task_id` indexes |
-| `turns`, `actions`, `n_elements`, `masked_turns`, `mistakes` | | recorder statistics; `mistakes` is JSON |
+| `turns`, `actions`, `n_elements`, `masked_turns`, `mistakes` | | trajectory statistics; `mistakes` is JSON |
 | `window` | struct | windows only: index, count, first and last assistant turn |
 
 Screenshots in tool results follow the recorder (the screen after each action). Trainers that cannot take images in

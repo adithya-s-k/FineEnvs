@@ -6,7 +6,7 @@ For sampled windows of every config it asserts:
 1. each trained turn's context, with the think blocks inserted before EARLIER trained turns removed, equals the
    vLLM generation prompt for that turn (same patched template, thinking off), and its labelled tokens equal the
    template's rendering of the turn through <|im_end|>;
-2. only trainable assistant turns carry labels (masked slips and context turns carry none);
+2. only trainable assistant turns carry labels (turns marked not to train on, and context turns, carry none);
 3. the image placeholders in the text match the images, and the processor yields one grid per image;
 4. GUI rows: every coordinate is on the 0-1000 grid and the system prompt states the 0-1000 grid.
 """

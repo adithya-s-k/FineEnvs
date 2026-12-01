@@ -87,7 +87,7 @@ def main() -> None:
     (out / "README.md").write_text(
         f"---\nbase_model: {a.base}\ntags: [designgym, openenv, trl, sft, lora]\n---\n\n# {a.repo.split('/')[-1]}\n\n"
         f"`{a.base}` with the LoRA `{a.adapter}`{'/' + a.subfolder if a.subfolder else ''} merged in (TRL SFT on "
-        f"DesignGym trajectories, `FineEnvs/designworld-sft`). Serve like the base model; thinking off, tool parser "
+        f"DesignGym trajectories, `perpetual-research/designworld-sft`). Serve like the base model; thinking off, tool parser "
         f"`qwen3_coder`.\n")
     api = HfApi()
     api.create_repo(a.repo, private=False, exist_ok=True)

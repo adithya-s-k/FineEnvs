@@ -100,7 +100,22 @@ STYLE = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Geist:wght@400;500;600&display=swap">
 <style>
-:root, .dark, .gradio-container {
+:root, body, body.dark, .dark, .gradio-container, body.dark .gradio-container, .dark .gradio-container {
+  color-scheme: light;
+  --checkbox-background-color: var(--dw-card); --checkbox-background-color-hover: var(--dw-card);
+  --checkbox-background-color-focus: var(--dw-card); --checkbox-border-color: var(--dw-ink3);
+  --checkbox-border-color-hover: var(--dw-ink); --checkbox-border-color-focus: var(--dw-ink); --checkbox-border-width: 1px;
+  --checkbox-label-background-fill-hover: var(--dw-card); --checkbox-label-border-color-hover: var(--dw-ink);
+  --checkbox-label-text-color: var(--dw-ink2); --checkbox-label-text-color-selected: var(--dw-ink);
+  --input-background-fill-hover: var(--dw-card); --input-border-color-hover: var(--dw-ink); --input-placeholder-color: var(--dw-ink3);
+  --block-label-border-color: transparent; --block-title-text-color: var(--dw-ink2); --accordion-text-color: var(--dw-ink);
+  --button-secondary-text-color-hover: var(--dw-ink); --button-secondary-border-color-hover: var(--dw-ink);
+  --button-primary-text-color-hover: #f6f1e8; --button-primary-border-color-hover: var(--dw-ink);
+  --button-cancel-background-fill: transparent; --button-cancel-text-color: var(--dw-acc); --button-cancel-border-color: var(--dw-acc);
+  --border-color-accent-subdued: var(--dw-hair); --panel-border-color: var(--dw-hair); --stat-background-fill: var(--dw-card);
+  --table-text-color: var(--dw-ink); --table-row-focus: var(--dw-card); --link-text-color-active: var(--dw-acc);
+  --error-background-fill: #fbeae4; --error-border-color: var(--dw-acc); --error-text-color: #8a2a12; --error-icon-color: var(--dw-acc);
+  --color-accent-soft: rgba(212,80,47,.12); --shadow-spread: 0px;
   --dw-paper: #e9e3d8; --dw-card: #f6f2ea; --dw-ink: #16150f; --dw-ink2: #4a463d; --dw-ink3: #8a8476;
   --dw-hair: rgba(22,21,15,.16); --dw-acc: #d4502f;
   --body-background-fill: var(--dw-paper); --background-fill-primary: var(--dw-paper);
@@ -129,7 +144,9 @@ STYLE = """
   --table-odd-background-fill: transparent; --loader-color: var(--dw-acc);
   --font: "Geist", ui-sans-serif, system-ui, sans-serif; --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-body, gradio-app, .gradio-container, .main, .wrap { background: var(--dw-paper) !important; color: var(--dw-ink); }
+body, body.dark, gradio-app, .gradio-container, .main, .wrap { background: var(--dw-paper) !important; color: var(--dw-ink); }
+label, label span, .wrap label, [data-testid="block-info"] { color: inherit; }
+input[type=radio], input[type=checkbox] { accent-color: var(--dw-ink); }
 .gradio-container { box-sizing: border-box !important; width: 100% !important; max-width: 1440px !important; margin: 0 auto !important; padding: 0 clamp(14px, 3vw, 40px) !important; overflow-x: clip; }
 .gradio-container h1 { font-family: "EB Garamond", Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.01em; }
 /* OpenEnv's own title and tabs above ours */
@@ -175,6 +192,8 @@ fieldset, .block.padded { background: transparent !important; }
 .dw-hero .dw-collab img.dw-lg, .dw-hero .dw-collab svg.dw-lg { height: 22px !important; width: auto !important; max-width: none !important; margin: 0 !important; display: block; }
 .dw-hero .dw-collab img.dw-lg.is-pm { height: 15px !important; }
 .dw-collab a, .dw-collab span { white-space: nowrap; }
+.dw-hero .dw-collab > span, .dw-hero .dw-eyebrow, .dw-hero .dw-stats span { color: var(--dw-ink3) !important; }
+.dw-hero .dw-lic { color: var(--dw-ink2) !important; }
 .dw-lic { margin: 12px 0 0; font-size: 13px; color: var(--dw-ink2); }
 .dw-lic a { color: var(--dw-ink) !important; }
 

@@ -70,7 +70,7 @@ def load(runs: list[Path]) -> list[tuple[dict, Path]]:
 
 
 def trajectory(rec: dict, run: Path, entry: dict | None) -> tuple[dict, Counter]:
-    """One trace record as a recorder-style trajectory (image parts point at files under `run`), plus counts."""
+    """One trace record as a `cua.jsonl`-style trajectory (image parts point at files under `run`), plus counts."""
     stats: Counter = Counter()
     gui = rec["surface"] == "gui"
 

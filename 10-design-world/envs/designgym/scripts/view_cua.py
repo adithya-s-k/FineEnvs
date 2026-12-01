@@ -94,7 +94,7 @@ main { max-width:1240px; margin:0 auto; padding:26px 16px 60px } h1 { font-size:
 const D = __DATA__;
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
 const T = D.trajs;
-document.getElementById("src").textContent = `${D.source} · recorder v${T[0]?.meta.recorder_version ?? "?"} · every export scored ≥ 0.98 or was dropped`;
+document.getElementById("src").textContent = `${D.source} · every export scored ≥ 0.98 or was dropped`;
 const stat = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
 const S = D.stats;
 document.getElementById("stats").innerHTML = [
@@ -102,7 +102,7 @@ document.getElementById("stats").innerHTML = [
   stat(Object.entries(S.modes).map(([k, v]) => `${k} ${v}`).join(" · "), "per mode"),
   stat(Object.entries(S.themes).map(([k, v]) => `${k} ${v}`).join(" · "), "per theme"),
   stat((T.reduce((a, t) => a + (t.meta.reward || 0), 0) / Math.max(1, T.length)).toFixed(4), "mean reward"), stat(S.mean_turns, "mean turns"), stat(S.mean_actions, "mean actions"),
-  stat(S.images, "screenshots"), stat(S.slips, "masked slips"), stat(S.failed, "failed (dropped)"),
+  stat(S.images, "screenshots"), stat(S.slips, "corrected mistakes"), stat(S.failed, "failed (dropped)"),
   stat(Object.entries(S.skipped).map(([k, v]) => `${v}`).reduce((a, b) => (+a) + (+b), 0), "skipped (not GUI-expressible)")].join("");
 
 const F = { skin: null, mode: null, theme: null, layout: null };
@@ -124,7 +124,7 @@ function drawList() {
     const m = t.meta;
     return `<button class="tr ${k === curT ? "on" : ""}" data-k="${k}"><img loading="lazy" src="${t.frames[t.done]}" alt="finished canvas">
       <div class="k"><b>${D.names[m.skin]}</b> · ${m.theme} · ${m.layout === "swap" ? "mirrored" : "default"} · ${m.mode}</div>
-      <div class="m">${m.task_id} · ${m.n_elements} layers · ${m.turns} turns · ${m.actions} actions${m.masked_turns ? ` · ${m.mistakes.length} slip(s)` : ""}</div></button>`;
+      <div class="m">${m.task_id} · ${m.n_elements} layers · ${m.turns} turns · ${m.actions} actions${m.masked_turns ? ` · ${m.mistakes.length} corrected mistake(s)` : ""}</div></button>`;
   }).join("") || '<p class="muted">No trajectories match.</p>';
   document.querySelectorAll(".tr").forEach((b) => b.onclick = () => load(+b.dataset.k));
 }
@@ -133,7 +133,7 @@ function show(k) {
   const t = T[curT]; i = Math.max(0, Math.min(t.steps.length - 1, k)); slider.value = i;
   const s = t.steps[i]; let f = s.f; for (let j = i; f == null && j >= 0; j--) f = t.steps[j].f;
   frame.src = t.frames[f ?? 0];
-  now.innerHTML = `<b>Turn ${i + 1} / ${t.steps.length}</b>${s.m ? '<span class="slip">SLIP · masked from the loss</span>' : ""}
+  now.innerHTML = `<b>Turn ${i + 1} / ${t.steps.length}</b>${s.m ? '<span class="slip">not trained on</span>' : ""}
     <div>${esc(s.t) || '<span class="muted">(no thought: continues the previous edit)</span>'}</div><div class="calls">${s.c.map((c) => `<div>${esc(c)}</div>`).join("")}</div>
     ${s.x.length ? `<div class="muted" style="margin-top:6px">returned: ${s.x.map((x) => `<a href="${x}" target="_blank">image</a>`).join(", ")}</div>` : ""}`;
   [...stepsEl.children].forEach((el, j) => el.classList.toggle("cur", j === i));
@@ -145,7 +145,7 @@ function load(k) {
   document.getElementById("ptitle").textContent = `Player · ${m.task_id} · ${D.names[m.skin]} · ${m.theme} · ${m.layout === "swap" ? "mirrored" : "default"} · ${m.mode} mode`;
   document.getElementById("ref").innerHTML = t.target ? `<img src="${t.target}" alt="target"><div class="muted" style="font-size:13px">Target the agent was shown (reference mode). Reward after submitting: <b>${m.reward.toFixed(3)}</b></div>`
     : `<div class="muted" style="font-size:13px">Description mode: the agent works from a written brief in its instructions, no target image. Reward: <b>${m.reward.toFixed(3)}</b></div>`;
-  stepsEl.innerHTML = t.steps.map((s, j) => `<div class="step"><span class="n">${j + 1}</span>${s.m ? '<span class="slip">SLIP</span>' : ""}<div>${esc(s.t) || "…"}</div><div class="calls">${s.c.map((c) => `<div>${esc(c)}</div>`).join("")}</div></div>`).join("");
+  stepsEl.innerHTML = t.steps.map((s, j) => `<div class="step"><span class="n">${j + 1}</span>${s.m ? '<span class="slip">not trained</span>' : ""}<div>${esc(s.t) || "…"}</div><div class="calls">${s.c.map((c) => `<div>${esc(c)}</div>`).join("")}</div></div>`).join("");
   [...stepsEl.children].forEach((el, j) => el.onclick = () => show(j));
   drawList(); show(0);
 }
