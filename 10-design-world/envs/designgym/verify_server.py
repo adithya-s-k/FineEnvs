@@ -64,7 +64,7 @@ def episode(server: str, task: dict, gt, *, surface: str, mode: str, empty: bool
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--server", default="http://127.0.0.1:8007")
-    ap.add_argument("--split", default="train")
+    ap.add_argument("--split", default="rl")
     ap.add_argument("--index", type=int, default=3)
     args = ap.parse_args(argv)
     t0 = time.time()

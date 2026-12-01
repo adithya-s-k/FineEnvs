@@ -174,7 +174,7 @@ class DesignCanvasEnvironment(MCPEnvironment):
         if task_id is not None:
             task = self.pack.get(task_id)
         else:
-            split = split or ("train" if "train" in self.pack.splits() else self.pack.splits()[0])
+            split = split or next((s for s in ("rl", "train") if s in self.pack.splits()), self.pack.splits()[0])
             count = self.pack.count(split)
             index = rng.randrange(count) if index is None else int(index)
             task = self.pack.at(split, index)
@@ -383,7 +383,7 @@ class DesignCanvasEnvironment(MCPEnvironment):
 
         @mcp.tool(tags={"common"})
         def start_task(
-            split: Annotated[str, Field(description="train, validation or test")] = "validation",
+            split: Annotated[str, Field(description="sft, rl or test (the public pack's splits)")] = "test",
             index: Annotated[int | None, Field(description="task index; random if omitted")] = None,
             mode: Annotated[Literal["reference", "description"], Field(
                 description="reference: recreate a target image; description: build from a brief"

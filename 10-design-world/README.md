@@ -1,12 +1,19 @@
 # 10 · DesignWorld
 
+<p align="center"><img src="https://huggingface.co/FineEnvs/DesignWorld-35B-RL/resolve/main/assets/banner.jpg" alt="DesignWorld" width="100%"></p>
+
 **Can a computer-use agent rebuild a real design in real design software?**
 
-DesignWorld is an open project with [Perpetual Research](https://perpetualresearch.si/designworld/). The agent gets
+> Built by Hugging Face's [FineEnvs](https://huggingface.co/FineEnvs) team in collaboration with
+> [Perpetual Research](https://perpetualresearch.si/designworld/). The real apps run in
+> [Daytona](https://www.daytona.io) sandboxes. [Blog](https://perpetualresearch.si/designworld/) ·
+> [Collection](https://huggingface.co/collections/FineEnvs/designworld-6b0d2eaea75522cac763304d)
+
+In DesignWorld the agent gets
 a target design and its parts (images and copy) and rebuilds it in an editor, through screenshots, mouse and
 keyboard (or through tool calls or one page of HTML). On submit the environment reads the editor's own document back
-and scores it against the design's layers. The designs are about 2k real templates, from the dataset released with
-CanvasVAE (Yamaguchi, ICCV 2021).
+and scores it against the design's layers. The designs are about 2k real templates, adapted from the corpus introduced
+with CanvasVAE (Yamaguchi, ICCV 2021).
 
 | Part | What it is |
 |---|---|
