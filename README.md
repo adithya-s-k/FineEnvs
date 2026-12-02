@@ -245,140 +245,92 @@ Apps for exploring and evaluating RL environments, in [`tooling/`](./tooling/):
 
 ## Articles &amp; talks
 
-Long-form writing and conference talks. Sources live in [`content/`](./content/); each one ships to the
-Hub as a Space.
+Long-form writing and conference talks, each one live on the Hub as a Space or blog post. Sources live in
+[`content/`](./content/).
+
+<div align="center">
+
+**5** articles&nbsp; · &nbsp;**4** talks
+
+</div>
 
 <table>
 <tr>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/FineEnvs/geoguesser-article"><img src="./assets/content/geoguesser.png" alt="How to turn a game into an RL environment: the technical intuition"></a>
-
-#### [How to turn a game into an RL environment](https://huggingface.co/spaces/FineEnvs/geoguesser-article)
-
-![Article](https://img.shields.io/badge/-article-4F46E5) ![Live](https://img.shields.io/badge/-live%20space-FFD21E)
-
-The technical intuition, worked end to end: curating the data, designing the environment, shipping it
-with OpenEnv, and training a 4B against it with TRL until it outscored `gpt-5.4-mini` at GeoGuessr.
-
-<sub>📂 [`content/articles/geoguesser/`](./content/articles/geoguesser/) · project [`03-geoguesser/`](./03-geoguesser/)</sub>
-
+<td width="33%" valign="top">
+<a href="https://huggingface.co/blog/FineEnvs/fineproofenvs-rl-2b-prover"><img src="./assets/content/fineproofenvs-blog.png" alt="FineProofEnvs: RL training a 2B math prover" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/article-HF%20blog-FFD21E?style=flat-square&labelColor=1a1a1a" alt="article · HF blog">
+<h4><a href="https://huggingface.co/blog/FineEnvs/fineproofenvs-rl-2b-prover">FineProofEnvs: RL training a 2B math prover</a></h4>
+<p>Qwen3.5-2B trained with RL from the base model to write olympiad proofs, through a ~280-line Harbor harness: <b>0.22 → 0.41</b> on held-out proofs.</p>
+<sub>📂 <a href="https://huggingface.co/blog/FineEnvs/fineproofenvs-rl-2b-prover">blog</a> · <a href="./08-math-environments/fineproof/">project 08</a></sub>
 </td>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-guide"><img src="./assets/content/guide.png" alt="The ultimate guide to RL environments: building and scaling them in the LLM era"></a>
-
-#### [The Ultimate Guide to RL Environments](https://huggingface.co/spaces/AdithyaSK/rl-environments-guide)
-
-![Article](https://img.shields.io/badge/-article-4F46E5) ![Live](https://img.shields.io/badge/-live%20space-FFD21E)
-
-Building and scaling RL environments in the LLM era — how frameworks are built, how rewards are
-wired, and how they scale to thousands of concurrent sessions.
-
-<sub>📂 [`content/articles/rl-environments-guide/`](./content/articles/rl-environments-guide/)</sub>
-
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/FineEnvs/simulation-rl-environments"><img src="./assets/content/simulation-rl-environments.png" alt="Simulation RL Environments" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/article-HF%20Space-4F46E5?style=flat-square&labelColor=1a1a1a" alt="article · HF Space">
+<h4><a href="https://huggingface.co/spaces/FineEnvs/simulation-rl-environments">Simulation RL Environments</a></h4>
+<p>Real operations as RL environments: PortSimEnv from the Port of Barcelona's 2024 records, plus the community's v2–v5 and RailSimEnv.</p>
+<sub>📂 <a href="./content/articles/simulation-rl-environments/">source</a> · <a href="./07-simulation-environments/">project 07</a></sub>
 </td>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-101-slides"><img src="./assets/content/rl-environments-101.png" alt="RL Environments 101 — from what is an env to training your own"></a>
-
-#### [RL Environments 101](https://huggingface.co/spaces/AdithyaSK/rl-environments-101-slides)
-
-![Talk](https://img.shields.io/badge/-talk-10B981) ![Live](https://img.shields.io/badge/-live%20space-FFD21E)
-
-From "what is an env?" to training your own. RL fundamentals → environment anatomy → OpenEnv →
-training with TRL. The original 30-minute talk.
-
-<sub>📂 [`content/slides/rl-environments-101/`](./content/slides/rl-environments-101/)</sub>
-
-</td>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/AdithyaSK/scaling-rl-for-llms-amd-ai-dev-day"><img src="./assets/content/scaling-rl.png" alt="Scaling RL for LLMs — RL environments and RL training, AMD AI Dev Day"></a>
-
-#### [Scaling RL for LLMs](https://huggingface.co/spaces/AdithyaSK/scaling-rl-for-llms-amd-ai-dev-day)
-
-![Talk](https://img.shields.io/badge/-talk-10B981) ![Live](https://img.shields.io/badge/-live%20space-FFD21E) ![AMD AI Dev Day](https://img.shields.io/badge/-AMD%20AI%20Dev%20Day-ED1C24)
-
-What an environment actually is, how reward hacking happens, and how to build and train against your
-own. The 20-minute cut, for AMD AI Dev Day.
-
-<sub>📂 [`content/slides/scaling-rl-amd/`](./content/slides/scaling-rl-amd/)</sub>
-
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl"><img src="./assets/content/multi-harness-rl.png" alt="The Ultimate Guide to Multi-Harness RL" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/article-HF%20Space-4F46E5?style=flat-square&labelColor=1a1a1a" alt="article · HF Space">
+<h4><a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl">The Ultimate Guide to Multi-Harness RL</a></h4>
+<p>Train open models with RL inside real agent harnesses: one set of data tasks, trained through TRL's own tools, native OpenCode and Harbor.</p>
+<sub>📂 <a href="./content/articles/multi-harness-rl/">source</a> · <a href="./05-multi-harness-rl/">project 05</a></sub>
 </td>
 </tr>
 <tr>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/AdithyaSK/multi-harness-training-slides"><img src="./assets/content/multi-harness-training.png" alt="Multi-Harness Training — OpenEnv and Harbor"></a>
-
-#### [Multi-Harness Training](https://huggingface.co/spaces/AdithyaSK/multi-harness-training-slides)
-
-![Talk](https://img.shields.io/badge/-talk-10B981) ![Live](https://img.shields.io/badge/-live%20space-FFD21E)
-
-OpenEnv × Harbor — why an environment's failure model decides whether it can be trained against:
-in-process agent loops vs. an HTTP boundary, and what it takes to capture trainable tokens.
-
-<sub>📂 [`content/slides/multi-harness-training/`](./content/slides/multi-harness-training/)</sub>
-
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/FineEnvs/geoguesser-article"><img src="./assets/content/geoguesser.png" alt="How to turn a game into an RL environment" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/article-HF%20Space-4F46E5?style=flat-square&labelColor=1a1a1a" alt="article · HF Space">
+<h4><a href="https://huggingface.co/spaces/FineEnvs/geoguesser-article">How to turn a game into an RL environment</a></h4>
+<p>Curate the data, design the env, ship it with OpenEnv, then train a 4B with TRL until it outscores <code>gpt-5.4-mini</code> at GeoGuessr.</p>
+<sub>📂 <a href="./content/articles/geoguesser/">source</a> · <a href="./03-geoguesser/">project 03</a></sub>
 </td>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl"><img src="./05-multi-harness-rl/assets/banner.svg" alt="The ultimate guide to multi-harness RL"></a>
-
-#### [The Ultimate Guide to Multi-Harness RL](https://huggingface.co/spaces/FineEnvs/multi-harness-rl)
-
-![Article](https://img.shields.io/badge/-article-4F46E5) ![Live](https://img.shields.io/badge/-live%20space-FFD21E)
-
-Train open models with RL inside real agent harnesses: one set of data tasks, trained through TRL's own
-tools, native OpenCode and Harbor, and evaluated in each.
-
-<sub>📂 [`content/articles/multi-harness-rl/`](./content/articles/multi-harness-rl/) · project [`05-multi-harness-rl/`](./05-multi-harness-rl/)</sub>
-
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-guide"><img src="./assets/content/guide.png" alt="The Ultimate Guide to RL Environments" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/article-HF%20Space-4F46E5?style=flat-square&labelColor=1a1a1a" alt="article · HF Space">
+<h4><a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-guide">The Ultimate Guide to RL Environments</a></h4>
+<p>Building and scaling RL environments in the LLM era: how frameworks are built, how rewards are wired, and how they scale to thousands of sessions.</p>
+<sub>📂 <a href="./content/articles/rl-environments-guide/">source</a></sub>
 </td>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/FineEnvs/simulation-rl-environments"><img src="./07-simulation-environments/portsim-v1/assets/banner.jpg" alt="Simulation RL Environments, part 1: PortSimEnv v1"></a>
-
-#### [Simulation RL Environments](https://huggingface.co/spaces/FineEnvs/simulation-rl-environments)
-
-![Article](https://img.shields.io/badge/-article-4F46E5) ![Live](https://img.shields.io/badge/-live%20space-FFD21E)
-
-Turning real-world work into RL environments. Part 1 builds PortSimEnv from the Port of Barcelona's
-2024 records; the community has since added v2–v5 and RailSimEnv.
-
-<sub>📂 [`content/articles/simulation-rl-environments/`](./content/articles/simulation-rl-environments/) · project [`07-simulation-environments/`](./07-simulation-environments/)</sub>
-
-</td>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl-slides"><img src="./assets/content/multi-harness-rl-talk.png" alt="Training a coding agent through a harness you did not write"></a>
-
-#### [Training a Coding Agent Through a Harness You Did Not Write](https://huggingface.co/spaces/FineEnvs/multi-harness-rl-slides)
-
-![Talk](https://img.shields.io/badge/-talk-10B981) ![Live](https://img.shields.io/badge/-live%20space-FFD21E) ![Kernel Panic](https://img.shields.io/badge/-Kernel%20Panic%20Madrid-7C3AED)
-
-The multi-harness RL talk: one small model trained with GRPO inside four unmodified coding agents
-(OpenCode, Claude Code, Codex, Mini-SWE-Agent), and what changes when you do. PDF and PPTX in the Space.
-
-<sub>📂 [source in the Space](https://huggingface.co/spaces/FineEnvs/multi-harness-rl-slides/tree/main/source) · project [`05-multi-harness-rl/`](./05-multi-harness-rl/)</sub>
-
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl-slides"><img src="./assets/content/multi-harness-rl-talk.png" alt="Training a Coding Agent Through a Harness You Did Not Write" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/talk-Kernel%20Panic%20Madrid-7C3AED?style=flat-square&labelColor=1a1a1a" alt="talk · Kernel Panic Madrid">
+<h4><a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl-slides">Training a Coding Agent Through a Harness You Did Not Write</a></h4>
+<p>One small model trained with GRPO inside four unmodified coding agents: OpenCode, Claude Code, Codex and Mini-SWE-Agent.</p>
+<sub>📂 <a href="https://huggingface.co/spaces/FineEnvs/multi-harness-rl-slides/tree/main/source">source</a> · <a href="./05-multi-harness-rl/">project 05</a></sub>
 </td>
 </tr>
 <tr>
-<td width="25%" valign="top">
-
-<a href="https://huggingface.co/blog/FineEnvs/fineproofenvs-rl-2b-prover"><img src="./assets/content/fineproofenvs-blog.png" alt="FineProofEnvs: RL training a 2B math prover with a custom harness"></a>
-
-#### [FineProofEnvs: RL Training a 2B Math Prover with a Custom Harness](https://huggingface.co/blog/FineEnvs/fineproofenvs-rl-2b-prover)
-
-![Article](https://img.shields.io/badge/-article-4F46E5) ![HF blog](https://img.shields.io/badge/-hf%20blog-FFD21E)
-
-Qwen3.5-2B trained with RL from the base model to write olympiad proofs, through a ~280-line Harbor
-harness and all on Hugging Face: 0.22 → 0.41 on held-out proofs.
-
-<sub>📝 [the blog post](https://huggingface.co/blog/FineEnvs/fineproofenvs-rl-2b-prover) · project [`08-math-environments/fineproof/`](./08-math-environments/fineproof/)</sub>
-
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/AdithyaSK/multi-harness-training-slides"><img src="./assets/content/multi-harness-training.png" alt="Multi-Harness Training" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/talk-OpenEnv%20×%20Harbor-10B981?style=flat-square&labelColor=1a1a1a" alt="talk · OpenEnv × Harbor">
+<h4><a href="https://huggingface.co/spaces/AdithyaSK/multi-harness-training-slides">Multi-Harness Training</a></h4>
+<p>Why an environment's failure model decides whether you can train against it, and how to capture trainable tokens across an HTTP boundary.</p>
+<sub>📂 <a href="./content/slides/multi-harness-training/">source</a></sub>
+</td>
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/AdithyaSK/scaling-rl-for-llms-amd-ai-dev-day"><img src="./assets/content/scaling-rl.png" alt="Scaling RL for LLMs" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/talk-AMD%20AI%20Dev%20Day-ED1C24?style=flat-square&labelColor=1a1a1a" alt="talk · AMD AI Dev Day">
+<h4><a href="https://huggingface.co/spaces/AdithyaSK/scaling-rl-for-llms-amd-ai-dev-day">Scaling RL for LLMs</a></h4>
+<p>What an environment actually is, how reward hacking happens, and how to build and train against your own. The 20-minute cut.</p>
+<sub>📂 <a href="./content/slides/scaling-rl-amd/">source</a></sub>
+</td>
+<td width="33%" valign="top">
+<a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-101-slides"><img src="./assets/content/rl-environments-101.png" alt="RL Environments 101" width="100%"></a>
+<br>
+<img src="https://img.shields.io/badge/talk-30%20min-10B981?style=flat-square&labelColor=1a1a1a" alt="talk · 30 min">
+<h4><a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-101-slides">RL Environments 101</a></h4>
+<p>From "what is an env?" to training your own: RL fundamentals → environment anatomy → OpenEnv → training with TRL. The original talk.</p>
+<sub>📂 <a href="./content/slides/rl-environments-101/">source</a></sub>
 </td>
 </tr>
 </table>
