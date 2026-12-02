@@ -1,0 +1,20 @@
+## Introduction
+
+{/* Draft outline. Each heading becomes its own chapter file once it has content. */}
+
+A computer-use agent gets pixels and returns clicks and keystrokes. Training one with RL means running thousands of
+real computers at once, letting one policy drive all of them, and grading each episode when it ends.
+
+This guide is in progress. The plan:
+
+1. **What makes computer use different.** Observations are screenshots, actions are coordinates, and episodes run
+   for dozens of steps on machines that are slow to start and easy to break.
+2. **The environment.** Desktops, browsers and phones as sandboxes; the action space; what the agent sees; how to
+   reset a machine to a known state.
+3. **Rewards.** Verifying the end state of an app, not the trajectory: file checks, DOM and accessibility-tree
+   checks, pixel comparison, rubric judges, and how each one gets hacked.
+4. **Scale.** Pools of warm sandboxes, image caching, prefix caching for long multi-turn rollouts, and what breaks
+   at hundreds of concurrent sessions.
+5. **Training.** SFT on trajectories first, then GRPO in cheap replicas, and checking that it transfers to the
+   real apps.
+6. **Case studies.** What we learned building DesignWorld and the other FineEnvs computer-use environments.
