@@ -1,0 +1,1413 @@
+<div class="cu-banner" role="img" aria-label="A fleet of live computers (desktops on macOS, Windows and Linux, and phones) running a browser, terminal, spreadsheet, code editor, design canvas, file manager, mail, settings, maps, calendar and slides. Every step each machine sends a screenshot to one shared policy and gets an action back: a click, keystrokes, a drag or a tap. When an episode ends a verifier grades the screen, the reward lands on a chart, and every few episodes the policy updates and its mean reward climbs."></div>
+<style>
+  .cu-banner { position: relative; width: 100%; height: 100%; min-height: 260px; aspect-ratio: 1400 / 560; }
+  .cu-banner canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cu-banner .cu-counter {
+    position: absolute; top: 12px; left: 18px; z-index: 5; pointer-events: none;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted-color); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .cu-banner .cu-counter strong { color: var(--text-color); font-weight: 800; font-size: 16px; margin-right: 4px; letter-spacing: 0; }
+  .cu-banner .cu-counter .dv { opacity: .45; margin: 0 7px; }
+  .cu-banner .cu-counter .lb { opacity: .6; }
+  @media (max-width: 640px) {
+    .cu-banner .cu-counter { font-size: 9.5px; left: 12px; }
+    .cu-banner .cu-counter strong { font-size: 13px; }
+    .cu-banner .cu-counter .opt { display: none; }
+  }
+  .cu-banner .cu-tip {
+    position: absolute; top: 0; left: 0; transform: translate(-9999px, -9999px); pointer-events: none;
+    padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.35; min-width: 210px; max-width: 280px;
+    border: 1px solid var(--border-color); background: var(--surface-bg); color: var(--text-color);
+    box-shadow: 0 8px 32px rgba(0,0,0,.28), 0 2px 8px rgba(0,0,0,.12); opacity: 0; transition: opacity .12s ease;
+    backdrop-filter: saturate(1.12) blur(8px); z-index: 20; text-align: left;
+  }
+  .cu-banner .cu-tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .cu-banner .cu-tip .mut { color: var(--muted-color); font-size: 11px; }
+  .cu-banner .cu-tip .rule { padding-top: 4px; margin-top: 4px; border-top: 1px solid var(--border-color); font-size: 11px; }
+  .cu-banner .cu-tip code { font-size: 10.5px; }
+</style>
+<script>
+  (() => {
+    const ROOT = 'cu-banner';
+    const bootstrap = () => {
+      const scriptEl = document.currentScript;
+      let container = scriptEl ? scriptEl.previousElementSibling : null;
+      if (!(container && container.classList && container.classList.contains(ROOT))) {
+        const c = Array.from(document.querySelectorAll('.' + ROOT)).filter((el) => el.dataset.mounted !== 'true');
+        container = c[c.length - 1] || null;
+      }
+      if (!container || container.dataset.mounted === 'true') return;
+      container.dataset.mounted = 'true';
+
+      // ─── Palette ─────────────────────────────────────────────────────────────
+      // The three anchors every FineEnvs hero shares. Here they also carry meaning:
+      // cyan is a good episode, pink a failed one, lavender the verifier in between.
+      const A0 = [56, 212, 238], A1 = [190, 160, 255], A2 = [255, 106, 170];
+      const GOOD = A0, MID = A1, BAD = A2;
+      const lerpC = (a, b, t) => [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * t));
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const ramp = (t) => { t = clamp(t, 0, 1); return t <= 0.5 ? lerpC(A0, A1, t / 0.5) : lerpC(A1, A2, (t - 0.5) / 0.5); };
+      const rcol = (r) => ramp(1 - r);   // reward 1 → cyan, 0 → pink
+      const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+      const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+      // Seeded, so the first paint (and the social card) is the same every time.
+      let seed = 20261202;
+      const rng = () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const rnd = (a, b) => a + rng() * (b - a);
+      const ri = (n) => Math.floor(rng() * n);
+      const pick = (arr) => arr[ri(arr.length)];
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const holdApps = /[?&]og\b/.test(location.search);
+
+      // ─── Widgets ─────────────────────────────────────────────────────────────
+      // Every app is a handful of widgets in normalised content coordinates. The agent
+      // only ever sees pixels, so a widget is just something that changes when clicked.
+      const W_ = (t, x, y, w, h, o = {}) => Object.assign({ t, x, y, w, h, v: 0, f: 0, sel: 0, k: 0, seed: 1 + ri(1e6), scr: 0 }, o);
+      const byId = (ws, id) => ws.find((w) => w.id === id);
+
+      const APPS = [
+        {
+          name: 'browser', title: 'chromium', os: 'linux', kind: 'desk', diff: 0.95,
+          tasks: ['Find the cheapest flight to Lisbon', 'Open the second search result', 'Star the FineEnvs repository'],
+          build() {
+            return [
+              W_('tabs', 0, 0, 1, 0.09),
+              W_('input', 0.03, 0.115, 0.94, 0.085, { id: 'url', v: 0.35 }),
+              W_('bar', 0.06, 0.27, 0.46, 0.07, { strong: 1, page: 1 }),
+              W_('txt', 0.06, 0.38, 0.5, 0.035, { page: 1 }), W_('txt', 0.06, 0.44, 0.44, 0.035, { page: 1 }),
+              W_('link', 0.06, 0.53, 0.38, 0.04, { id: 'l0', page: 1 }), W_('link', 0.06, 0.61, 0.44, 0.04, { id: 'l1', page: 1 }),
+              W_('link', 0.06, 0.69, 0.32, 0.04, { id: 'l2', page: 1 }), W_('txt', 0.06, 0.78, 0.48, 0.035, { page: 1 }),
+              W_('btn', 0.06, 0.86, 0.22, 0.085, { id: 'go', primary: 1, page: 1 }),
+              W_('img', 0.6, 0.27, 0.34, 0.42, { page: 1 }), W_('txt', 0.6, 0.74, 0.3, 0.035, { page: 1 }),
+              W_('txt', 0.6, 0.8, 0.24, 0.035, { page: 1 }),
+            ];
+          },
+          plan: () => [{ a: 'click', w: 'url' }, { a: 'type', w: 'url', s: pick(['flights lisbon', 'fineenvs github', 'cheap flights']) },
+            { a: 'click', w: pick(['l0', 'l1', 'l2']) }, { a: 'scroll' }, { a: 'click', w: 'go' }],
+        },
+        {
+          name: 'terminal', title: 'bash', os: 'linux', kind: 'desk', diff: 1.0, dark: 1,
+          tasks: ['Run the test suite and fix the failure', 'Install the dependencies and start the server', 'Find the largest file in ~/data'],
+          build() {
+            const ws = [];
+            for (let i = 0; i < 8; i++) ws.push(W_('line', 0.03, 0.07 + i * 0.112, 0.9, 0.05, { id: 'L' + i, prompt: i % 2 === 0 ? 1 : 0, out: i % 2, term: 1 }));
+            ws[0].v = 0.55; ws[1].v = 0.8;
+            return ws;
+          },
+          plan: () => [{ a: 'type', w: 'L2', s: pick(['uv sync', 'ls -lhS ~/data', 'pip install -e .']), then: 'L3' },
+            { a: 'type', w: 'L4', s: pick(['pytest -q', 'du -sh *', 'python serve.py']), then: 'L5' },
+            { a: 'type', w: 'L6', s: pick(['git commit -am fix', 'head data.csv', 'curl :8000/health']), then: 'L7' }],
+        },
+        {
+          name: 'spreadsheet', title: 'calc', os: 'win', kind: 'desk', diff: 0.85,
+          tasks: ['Fill in Q3 revenue in column D', 'Total the March expenses', 'Sort the sheet by region'],
+          build() {
+            const ws = [W_('btn', 0.015, 0.02, 0.08, 0.075, { id: 'sum', glyph: 'Σ' }), W_('input', 0.11, 0.02, 0.875, 0.075, { id: 'fx', v: 0.2 }), W_('hdr', 0, 0.115, 1, 0.065)];
+            for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) ws.push(W_('cell', c * 0.2, 0.18 + r * 0.135, 0.2, 0.135, { id: `c${r}${c}`, v: c < 3 && r < 5 ? rnd(0.35, 0.8) : 0, num: c > 0 }));
+            return ws;
+          },
+          plan: () => { const a = ri(3), b = 3 + ri(2); return [{ a: 'click', w: `c${a}3` }, { a: 'type', w: `c${a}3`, s: `=B${a + 2}*C${a + 2}` }, { a: 'click', w: `c${b}3` }, { a: 'type', w: `c${b}3`, s: `=SUM(D2:D${b + 1})` }, { a: 'click', w: 'sum' }]; },
+        },
+        {
+          name: 'code editor', title: 'editor', os: 'mac', kind: 'desk', diff: 0.8,
+          tasks: ['Fix the failing import in train.py', 'Rename the reward function', 'Add a type hint to step()'],
+          build() {
+            const ws = [];
+            for (let i = 0; i < 6; i++) ws.push(W_('row', 0, 0.04 + i * 0.1, 0.18, 0.085, { side: 1, sel: i === 1 ? 1 : 0 }));
+            ws.push(W_('tabs', 0.2, 0, 0.8, 0.09));
+            ws.push(W_('btn', 0.88, 0.012, 0.1, 0.066, { id: 'run', primary: 1, glyph: '▶' }));
+            for (let i = 0; i < 9; i++) ws.push(W_('line', 0.21, 0.13 + i * 0.094, 0.76, 0.045, { id: 'L' + i, code: 1, v: rnd(0.25, 0.85), ind: [0, 0, 1, 1, 2, 1, 0, 1, 1][i] }));
+            return ws;
+          },
+          plan: () => { const a = 1 + ri(3), b = 5 + ri(3); return [{ a: 'click', w: 'L' + a, end: 1 }, { a: 'type', w: 'L' + a, s: pick(['from trl import GRPOTrainer', ' -> float', 'reward_fn']), add: 0.2 }, { a: 'click', w: 'L' + b, end: 1 }, { a: 'type', w: 'L' + b, s: pick(['return reward', 'env.step(action)', 'obs, info']), add: 0.18 }, { a: 'click', w: 'run' }]; },
+        },
+        {
+          name: 'design canvas', title: 'design', os: 'mac', kind: 'desk', diff: 0.75,
+          tasks: ['Center the logo on the artboard', 'Recreate the poster from the reference', 'Align the cards and export'],
+          build() {
+            const ws = [];
+            for (let i = 0; i < 6; i++) ws.push(W_('btn', 0.015, 0.05 + i * 0.12, 0.065, 0.09, { tool: 1, sel: i === 0 ? 1 : 0, id: 't' + i }));
+            ws.push(W_('frame', 0.13, 0.08, 0.6, 0.84));
+            ws.push(W_('shape', rnd(0.15, 0.3), rnd(0.12, 0.2), 0.18, 0.2, { id: 's1', kind: 'rect', hue: 0.1 }));
+            ws.push(W_('shape', rnd(0.45, 0.55), rnd(0.55, 0.65), 0.12, 0.2, { id: 's2', kind: 'circ', hue: 0.55 }));
+            ws.push(W_('shape', rnd(0.18, 0.3), rnd(0.62, 0.7), 0.24, 0.06, { id: 's3', kind: 'txt', hue: 0.9 }));
+            for (let i = 0; i < 5; i++) ws.push(W_('bar', 0.77, 0.08 + i * 0.1, 0.2, 0.05, { alpha: 0.1 }));
+            ws.push(W_('btn', 0.77, 0.85, 0.2, 0.085, { id: 'exp', primary: 1 }));
+            return ws;
+          },
+          plan: () => [{ a: 'drag', w: 's1', to: { x: 0.34, y: 0.2 } }, { a: 'drag', w: 's2', to: { x: 0.37, y: 0.46 } }, { a: 'click', w: 't' + (1 + ri(4)) }, { a: 'drag', w: 's3', to: { x: 0.31, y: 0.75 } }, { a: 'click', w: 'exp' }],
+        },
+        {
+          name: 'file manager', title: 'explorer', os: 'win', kind: 'desk', diff: 1.0,
+          tasks: ['Move the invoices into 2026/', 'Archive last year’s reports', 'Delete the duplicate photos'],
+          build() {
+            const ws = [W_('input', 0.25, 0.02, 0.73, 0.075, { v: 0.5 })];
+            for (let i = 0; i < 6; i++) ws.push(W_('row', 0, 0.04 + i * 0.105, 0.22, 0.09, { side: 1, id: 'r' + i, sel: i === 2 ? 1 : 0 }));
+            for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) ws.push(W_('icon', 0.28 + c * 0.18, 0.16 + r * 0.38, 0.12, 0.24, { id: `i${r}${c}`, folder: r === 0 && c === 0 }));
+            return ws;
+          },
+          plan: () => { const d = pick(['i01', 'i02', 'i03', 'i11']); return [{ a: 'click', w: d }, { a: 'drag', w: d, toW: 'i00' }, { a: 'click', w: 'r' + ri(6) }]; },
+        },
+        {
+          name: 'mail', title: 'mail', os: 'mac', kind: 'desk', diff: 0.95,
+          tasks: ['Reply to Maya with the deck', 'Forward the invoice to finance', 'Flag every email from the bank'],
+          build() {
+            const ws = [];
+            for (let i = 0; i < 6; i++) ws.push(W_('row', 0, 0.02 + i * 0.16, 0.36, 0.145, { id: 'm' + i, avatar: 1, unread: rng() < 0.4 }));
+            ws.push(W_('bar', 0.4, 0.05, 0.42, 0.06, { strong: 1 }));
+            for (let i = 0; i < 4; i++) ws.push(W_('txt', 0.4, 0.16 + i * 0.075, 0.5 - i * 0.04, 0.035));
+            ws.push(W_('btn', 0.4, 0.5, 0.15, 0.075, { id: 'rep' }));
+            ws.push(W_('input', 0.4, 0.61, 0.57, 0.2, { id: 'body', multi: 1 }));
+            ws.push(W_('btn', 0.81, 0.86, 0.16, 0.085, { id: 'send', primary: 1 }));
+            return ws;
+          },
+          plan: () => [{ a: 'click', w: 'm' + ri(4) }, { a: 'click', w: 'rep' }, { a: 'type', w: 'body', s: pick(['Sharing the deck now!', 'Forwarding, thanks', 'See attached']) }, { a: 'click', w: 'send' }],
+        },
+        {
+          name: 'settings', title: 'settings', os: 'linux', kind: 'desk', diff: 1.1,
+          tasks: ['Turn on dark mode and night light', 'Disable Bluetooth and enable do-not-disturb', 'Set the display scale to 125%'],
+          build() {
+            const ws = [];
+            for (let i = 0; i < 7; i++) ws.push(W_('row', 0, 0.03 + i * 0.13, 0.26, 0.11, { side: 1, id: 'r' + i, sel: i === 0 ? 1 : 0 }));
+            ws.push(W_('bar', 0.31, 0.06, 0.32, 0.06, { strong: 1 }));
+            for (let i = 0; i < 5; i++) {
+              ws.push(W_('txt', 0.31, 0.22 + i * 0.15, 0.36 - (i % 2) * 0.08, 0.04));
+              ws.push(W_('toggle', 0.82, 0.2 + i * 0.15, 0.12, 0.08, { id: 't' + i, on: rng() < 0.5 }));
+            }
+            return ws;
+          },
+          plan: () => { const a = ri(5); let b = ri(5); if (b === a) b = (a + 2) % 5; return [{ a: 'click', w: 'r' + (1 + ri(5)) }, { a: 'click', w: 't' + a }, { a: 'click', w: 't' + b }]; },
+        },
+        {
+          name: 'web form', title: 'edge', os: 'win', kind: 'desk', diff: 0.9,
+          tasks: ['Book a table for 4 at 8 pm', 'Fill in the shipping address', 'Sign up for the newsletter'],
+          build() {
+            const ws = [W_('tabs', 0, 0, 1, 0.09), W_('input', 0.03, 0.115, 0.94, 0.085, { v: 0.45 }), W_('bar', 0.1, 0.26, 0.42, 0.07, { strong: 1 })];
+            for (let i = 0; i < 3; i++) { ws.push(W_('txt', 0.1, 0.38 + i * 0.15, 0.16, 0.03)); ws.push(W_('input', 0.1, 0.42 + i * 0.15, 0.5, 0.08, { id: 'f' + i, v: i === 0 ? 0.6 : 0 })); }
+            ws.push(W_('check', 0.1, 0.86, 0.045, 0.075, { id: 'ok' }), W_('txt', 0.17, 0.875, 0.26, 0.035));
+            ws.push(W_('btn', 0.66, 0.84, 0.22, 0.095, { id: 'sub', primary: 1 }));
+            ws.push(W_('img', 0.66, 0.38, 0.26, 0.36));
+            return ws;
+          },
+          plan: () => [{ a: 'click', w: 'f1' }, { a: 'type', w: 'f1', s: pick(['4', 'Main St 12', 'a@b.co']) }, { a: 'click', w: 'f2' }, { a: 'type', w: 'f2', s: pick(['20:00', 'Lisbon', 'yes']) }, { a: 'click', w: 'ok' }, { a: 'click', w: 'sub' }],
+        },
+        {
+          name: 'android', title: 'android', os: 'android', kind: 'phone', diff: 1.05,
+          tasks: ['Turn off Bluetooth and enable battery saver', 'Turn on airplane mode', 'Disable auto-rotate'],
+          build() {
+            const ws = [];
+            for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) ws.push(W_('app', 0.08 + c * 0.22, 0.1 + r * 0.13, 0.16, 0.085, { id: `a${r}${c}`, hue: rng(), go: r === 2 && c === 1 ? 1 : 0 }));
+            for (let c = 0; c < 4; c++) ws.push(W_('app', 0.08 + c * 0.22, 0.84, 0.16, 0.085, { hue: rng() }));
+            ws.push(W_('bar', 0.08, 0.07, 0.44, 0.04, { strong: 1, scr: 1 }));
+            for (let i = 0; i < 6; i++) {
+              ws.push(W_('txt', 0.08, 0.19 + i * 0.12, 0.44 - (i % 3) * 0.08, 0.03, { scr: 1 }));
+              ws.push(W_('toggle', 0.72, 0.175 + i * 0.12, 0.2, 0.05, { id: 't' + i, on: rng() < 0.5, scr: 1 }));
+            }
+            return ws;
+          },
+          plan: () => { const a = ri(6); let b = ri(6); if (b === a) b = (a + 3) % 6; return [{ a: 'click', w: 'a21' }, { a: 'click', w: 't' + a }, { a: 'click', w: 't' + b }]; },
+        },
+        {
+          name: 'reminders', title: 'ios', os: 'ios', kind: 'phone', diff: 1.05,
+          tasks: ['Add oat milk to the shopping list', 'Tick off everything bought today', 'Add a reminder for the 9 am sync'],
+          build() {
+            const ws = [W_('bar', 0.07, 0.07, 0.5, 0.05, { strong: 1 }), W_('input', 0.07, 0.15, 0.86, 0.07, { id: 'add' })];
+            for (let i = 0; i < 6; i++) { ws.push(W_('check', 0.07, 0.29 + i * 0.1, 0.07, 0.04, { id: 'k' + i, round: 1, on: rng() < 0.3 })); ws.push(W_('txt', 0.19, 0.295 + i * 0.1, 0.5 - (i % 3) * 0.1, 0.028)); }
+            return ws;
+          },
+          plan: () => { const a = ri(6); let b = ri(6); if (b === a) b = (a + 2) % 6; return [{ a: 'click', w: 'add' }, { a: 'type', w: 'add', s: pick(['oat milk', 'call the bank', '9am RL sync']) }, { a: 'click', w: 'k' + a }, { a: 'click', w: 'k' + b }]; },
+        },
+        {
+          name: 'slides', title: 'impress', os: 'win', kind: 'desk', diff: 0.85,
+          tasks: ['Add a title to slide 3', 'Move the chart onto the results slide', 'Duplicate the last slide'],
+          build() {
+            const ws = [];
+            for (let i = 0; i < 4; i++) ws.push(W_('thumb', 0.02, 0.04 + i * 0.235, 0.2, 0.19, { id: 'p' + i, sel: i === 0 ? 1 : 0 }));
+            ws.push(W_('frame', 0.26, 0.05, 0.71, 0.64));
+            ws.push(W_('input', 0.32, 0.11, 0.56, 0.1, { id: 'title', bare: 1 }));
+            ws.push(W_('shape', 0.33, 0.33, 0.2, 0.28, { id: 'img', kind: 'chart', hue: 0.2 }));
+            ws.push(W_('txt', 0.6, 0.36, 0.28, 0.035), W_('txt', 0.6, 0.43, 0.22, 0.035), W_('txt', 0.6, 0.5, 0.25, 0.035));
+            ws.push(W_('input', 0.26, 0.75, 0.71, 0.2, { multi: 1, v: 0.3 }));
+            return ws;
+          },
+          plan: () => [{ a: 'click', w: 'p2' }, { a: 'click', w: 'title' }, { a: 'type', w: 'title', s: pick(['Results', 'What we learned', 'Next steps']) }, { a: 'drag', w: 'img', to: { x: 0.66, y: 0.33 } }],
+        },
+        {
+          name: 'calendar', title: 'calendar', os: 'mac', kind: 'desk', diff: 0.95,
+          tasks: ['Schedule the RL sync for Thursday', 'Move standup to 10 am', 'Block Friday afternoon'],
+          build() {
+            const ws = [W_('bar', 0.02, 0.025, 0.3, 0.06, { strong: 1 }), W_('btn', 0.84, 0.02, 0.14, 0.07, { id: 'new', primary: 1 }), W_('hdr', 0, 0.11, 1, 0.05)];
+            for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) ws.push(W_('day', c / 7, 0.16 + r * 0.168, 1 / 7, 0.168, { id: `d${r}${c}`, v: rng() < 0.28 ? rnd(0.4, 0.8) : 0, hue: rng() }));
+            return ws;
+          },
+          plan: () => { const id = `d${1 + ri(3)}${1 + ri(5)}`; return [{ a: 'click', w: id }, { a: 'type', w: id, s: pick(['RL sync', 'Standup', 'Focus']) }, { a: 'click', w: 'new' }]; },
+        },
+        {
+          name: 'maps', title: 'maps', os: 'linux', kind: 'desk', diff: 0.9,
+          tasks: ['Get directions to the nearest pharmacy', 'Find a coffee shop near the station', 'Save the office as a favourite'],
+          build() {
+            const ws = [W_('roads', 0, 0, 1, 1), W_('input', 0.03, 0.04, 0.5, 0.09, { id: 'q' })];
+            for (let i = 0; i < 4; i++) ws.push(W_('pin', rnd(0.15, 0.85), rnd(0.25, 0.75), 0.04, 0.08, { id: 'p' + i, hue: i / 3 }));
+            ws.push(W_('btn', 0.03, 0.85, 0.24, 0.095, { id: 'dir', primary: 1 }));
+            return ws;
+          },
+          plan: () => [{ a: 'click', w: 'q' }, { a: 'type', w: 'q', s: pick(['pharmacy', 'coffee', 'office']) }, { a: 'click', w: 'p' + ri(4) }, { a: 'click', w: 'dir' }],
+        },
+      ];
+      APPS.forEach((a, i) => { a.hue = ramp(i / (APPS.length - 1)); });
+
+      // ─── DOM ─────────────────────────────────────────────────────────────────
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      container.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      const counter = document.createElement('div');
+      counter.className = 'cu-counter';
+      counter.innerHTML = '<strong data-k="m">0</strong><span class="lb">machines</span><span class="dv">·</span>' +
+        '<strong data-k="a">0</strong><span class="lb">actions</span><span class="dv">·</span>' +
+        '<strong data-k="e">0</strong><span class="lb">episodes</span><span class="opt"><span class="dv">·</span>' +
+        '<strong data-k="u">0</strong><span class="lb">policy updates</span></span>';
+      container.appendChild(counter);
+      const out = {}; counter.querySelectorAll('[data-k]').forEach((el) => { out[el.dataset.k] = el; });
+      const tip = document.createElement('div');
+      tip.className = 'cu-tip';
+      container.appendChild(tip);
+
+      const cssVar = (n, f) => getComputedStyle(container).getPropertyValue(n).trim() || f;
+      const parseRGB = (s) => { const m = String(s).match(/(\d+)[,\s]+(\d+)[,\s]+(\d+)/); return m ? [+m[1], +m[2], +m[3]] : null; };
+
+      // ─── State ───────────────────────────────────────────────────────────────
+      let W = 0, H = 0, dpr = 1, orient = 'h', lastBoxH = -1;
+      let fleet = {}, pol = {}, chart = {};
+      let tiles = [], packets = [];
+      let frame = 0, actions = 0, episodes = 0;
+      let updates = 0, applied = 0, run = 1;
+      let curSum = 0, curN = 0, means = [], dots = [], ema = null;
+      let xMaxD = 12, chartAlpha = 1, resetting = 0;
+      let polFlash = 0, polRing = 0, polSweep = 0;
+      let hover = null, mouse = null;
+      const U_MAX = 40;
+
+      // As updates land the policy gets better: fewer misclicks, more ✓.
+      const quality = () => 0.1 + 0.8 * (1 - Math.exp(-applied / 8));
+      const K = () => Math.max(5, Math.round(tiles.length * 0.55));
+
+      // ─── Layout ──────────────────────────────────────────────────────────────
+      const visibleHeight = (rect) => {
+        let h = rect.height, node = container.parentElement;
+        while (node && node !== document.body) {
+          const cs = getComputedStyle(node);
+          if (cs.overflow !== 'visible' || cs.overflowY !== 'visible') h = Math.min(h, node.getBoundingClientRect().bottom - rect.top);
+          node = node.parentElement;
+        }
+        return Math.max(160, h);
+      };
+
+      const newTile = (ai) => {
+        const t = { ai, cur: { x: rnd(0.3, 0.7), y: rnd(0.3, 0.7) }, ripples: [], scroll: 0, scrollT: 0, scr: 0, flashShot: 0, glow: 0, sync: 0, badge: null, last: '', history: [] };
+        startEpisode(t, true);
+        return t;
+      };
+
+      const unusedApp = (except) => {
+        const taken = new Set(tiles.filter((t) => t !== except).map((t) => t.ai));
+        const free = APPS.map((_, i) => i).filter((i) => !taken.has(i));
+        return free.length ? pick(free) : ri(APPS.length);
+      };
+
+      const layout = () => {
+        const rect = container.getBoundingClientRect();
+        W = Math.max(1, Math.round(rect.width));
+        H = Math.max(1, Math.round(visibleHeight(rect)));
+        if (H < 200) {
+          let n = container.parentElement, best = 0;
+          while (n && n !== document.body && best < 200) { best = Math.max(best, Math.round(n.getBoundingClientRect().height)); n = n.parentElement; }
+          if (best > H) H = Math.min(best, 620);
+        }
+        dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        lastBoxH = Math.round(container.getBoundingClientRect().height);
+
+        orient = W / H < 1.3 ? 'v' : 'h';
+        const PX = W < 520 ? 12 : 20;
+        let cols, rows;
+        if (orient === 'h') {
+          // machines | the policy's batch, one row per machine | the reward it earns
+          const top = 58, bot = 32;
+          fleet = { x: PX, y: top, w: Math.round(W * 0.525) - PX, h: H - top - bot };
+          const pw = clamp(W * 0.158, 150, 200);
+          pol = { w: pw, h: fleet.h, x: Math.round(W * 0.565), y: fleet.y };
+          const cx = pol.x + pol.w + 62;
+          chart = { x: cx, y: top + 22, w: W - PX - cx, h: fleet.h - 58 };
+          cols = clamp(Math.floor(fleet.w / 126), 2, 4);
+          rows = clamp(Math.floor(fleet.h / 100), 2, 3);
+        } else {
+          const top = 54;
+          cols = clamp(Math.floor((W - 2 * PX) / 112), 2, 3);
+          rows = 2;
+          fleet = { x: PX, y: top, w: W - 2 * PX, h: Math.round(H * 0.34) };
+          const cw = (fleet.w - 16) / Math.min(cols * rows, 6);
+          const th = Math.min(cw - 8, 58) / 1.65;
+          pol = { w: W - 2 * PX, h: Math.round(26 + th + 22), x: PX, y: Math.round(fleet.y + fleet.h + 24) };
+          const cy = pol.y + pol.h + 36;
+          chart = { x: PX + 24, y: cy, w: W - 2 * PX - 30, h: Math.max(50, H - cy - 22) };
+        }
+        const n = Math.min(cols * rows, APPS.length - 2);
+        while (tiles.length > n) tiles.pop();
+        while (tiles.length < n) { const t = newTile(0); t.ai = unusedApp(t); startEpisode(t, true); tiles.push(t); }
+        packets = packets.filter((p) => !p.tile || tiles.includes(p.tile));
+
+        const gap = W < 520 ? 7 : 10;
+        const cw = (fleet.w - gap * (cols - 1)) / cols, ch = (fleet.h - gap * (rows - 1)) / rows;
+        tiles.forEach((t, i) => {
+          const c = i % cols, r = Math.floor(i / cols);
+          t.cell = { x: fleet.x + c * (cw + gap), y: fleet.y + r * (ch + gap), w: cw, h: ch };
+          t.col = c; t.row = r;
+        });
+        tiles.forEach(placeWindow);
+        // Fan the wires into the policy in the order the tiles sit, so they cross least.
+        const order = tiles.slice().sort((a, b) => orient === 'h' ? (a.row - b.row) || (a.col - b.col) : (a.col - b.col) || (a.row - b.row));
+        order.forEach((t, k) => { t.slot = k; });
+
+      };
+
+      const placeWindow = (t) => {
+        const app = APPS[t.ai], c = t.cell;
+        if (app.kind === 'phone') {
+          const ph = c.h - 2, pw = Math.min(c.w - 4, ph * 0.5);
+          t.win = { x: c.x + (c.w - pw) / 2, y: c.y + 1, w: pw, h: ph };
+          const sb = Math.max(7, ph * 0.07);
+          t.con = { x: t.win.x + 3, y: t.win.y + sb, w: pw - 6, h: ph - sb - Math.max(6, ph * 0.05) };
+        } else {
+          t.win = { x: c.x, y: c.y, w: c.w, h: c.h };
+          t.tb = clamp(c.h * 0.115, 10, 15);
+          t.con = { x: c.x + 1, y: c.y + t.tb, w: c.w - 2, h: c.h - t.tb - 1 };
+        }
+      };
+
+
+      // ─── Episodes ────────────────────────────────────────────────────────────
+      function startEpisode(t, first) {
+        const app = APPS[t.ai];
+        t.ws = app.build();
+        t.scr = 0; t.scroll = 0; t.scrollT = 0;
+        t.task = pick(app.tasks);
+        const q = quality();
+        const p = clamp(q * app.diff + rnd(-0.05, 0.05), 0.04, 0.96);
+        t.success = rng() < p;
+        let steps = app.plan();
+        if (!t.success) {
+          // A failed episode looks like a good one until it isn't: a click that lands on
+          // nothing, and the goal never quite reached.
+          const misses = 1 + (rng() < 0.4 ? 1 : 0);
+          for (let m = 0; m < misses; m++) steps.splice(1 + ri(Math.max(1, steps.length - 1)), 0, { a: 'miss' });
+          if (steps.length > 3 && rng() < 0.6) steps = steps.slice(0, steps.length - 1);
+        }
+        t.steps = steps; t.si = 0;
+        t.reward = t.success ? rnd(0.82, 1) : rnd(0.03, 0.22 + 0.3 * q);
+        t.phase = 'boot'; t.pt = 0; t.dur = first ? Math.round(rnd(10, 160)) : 34;
+        t.badge = null; t.glow = 0; t.history = []; t.label = ''; t.decAt = -999;
+        for (const w of t.ws) { if (w.t === 'toggle') w.k = w.on ? 1 : 0; if (w.t === 'check') w.k = w.on ? 1 : 0; }
+      }
+
+      // Each machine owns one row of the policy's batch: the screen it sent, the action coming back.
+      const slotGeom = (t) => {
+        const n = tiles.length, i = t.slot || 0;
+        if (orient === 'h') {
+          const top = pol.y + 44, bot = pol.y + pol.h - 24, rh = (bot - top) / n, cy = top + rh * (i + 0.5);
+          const th = Math.min(rh - 5, 24), tw = th * 1.6;
+          return { entry: { x: pol.x, y: cy }, thumb: { x: pol.x + 10, y: cy - th / 2, w: tw, h: th }, text: { x: pol.x + 10 + tw + 16, y: cy, max: pol.x + pol.w - 8 }, row: { x: pol.x + 4, y: top + rh * i, w: pol.w - 8, h: rh } };
+        }
+        const left = pol.x + 8, cw = (pol.w - 16) / n, cx = left + cw * (i + 0.5);
+        const tw = Math.min(cw - 8, 58), th = tw / 1.65;
+        return { entry: { x: cx, y: pol.y }, thumb: { x: cx - tw / 2, y: pol.y + 24, w: tw, h: th }, text: { x: cx, y: pol.y + 24 + th + 11, max: cw - 4 }, row: { x: left + cw * i, y: pol.y + 20, w: cw, h: pol.h - 22 } };
+      };
+
+      const wireOf = (t) => {
+        const wn = t.win;
+        if (orient === 'h') {
+          const p0 = { x: wn.x + wn.w, y: wn.y + wn.h / 2 };
+          const p3 = slotGeom(t).entry;
+          const mx = p0.x + (p3.x - p0.x) * 0.55;
+          return [p0, { x: mx, y: p0.y }, { x: mx, y: p3.y }, p3];
+        }
+        const p0 = { x: wn.x + wn.w / 2, y: wn.y + wn.h };
+        const p3 = slotGeom(t).entry;
+        const my = p0.y + (p3.y - p0.y) * 0.5;
+        return [p0, { x: p0.x, y: my }, { x: p3.x, y: my }, p3];
+      };
+      const bez = (P, t) => {
+        const m = 1 - t;
+        return { x: m * m * m * P[0].x + 3 * m * m * t * P[1].x + 3 * m * t * t * P[2].x + t * t * t * P[3].x, y: m * m * m * P[0].y + 3 * m * m * t * P[1].y + 3 * m * t * t * P[2].y + t * t * t * P[3].y };
+      };
+
+      const wPos = (t, w) => {
+        // centre of a widget in content-normalised coordinates, after scroll
+        const dy = w.page ? -t.scroll : 0;
+        return { x: w.x + w.w / 2, y: w.y + w.h / 2 + dy };
+      };
+      const toScreen = (t, p) => ({ x: t.con.x + p.x * t.con.w, y: t.con.y + p.y * t.con.h });
+      const vcoord = (t, p) => APPS[t.ai].kind === 'phone' ? [Math.round(p.x * 1080), Math.round(p.y * 2400)] : [Math.round(p.x * 1920), Math.round(p.y * 1080)];
+
+      let drawn = false;
+      const snap = (t) => {
+        if (!drawn || !t.con) return;
+        const C = t.con;
+        if (!t.snapC) t.snapC = document.createElement('canvas');
+        const tw = 120, th = Math.max(8, Math.round(tw * C.h / C.w));
+        t.snapC.width = tw; t.snapC.height = th;
+        try { t.snapC.getContext('2d').drawImage(canvas, C.x * dpr, C.y * dpr, C.w * dpr, C.h * dpr, 0, 0, tw, th); t.snapAt = frame; t.snapOk = true; } catch (e) { t.snapOk = false; }
+      };
+
+      const send = (kind, tile, dur, cb, extra = {}) => packets.push(Object.assign({ kind, tile, t: 0, dur, cb }, extra));
+
+      const stepTile = (t) => {
+        t.pt++;
+        const app = APPS[t.ai];
+        const s = t.steps[t.si];
+        switch (t.phase) {
+          case 'boot':
+            if (t.pt >= t.dur) { t.phase = 'obs'; t.pt = 0; t.sent = false; }
+            break;
+          case 'obs':
+            if (!t.sent) {
+              t.sent = true; t.flashShot = 1;
+              send('obs', t, Math.round(rnd(24, 34)), () => {
+                snap(t);
+                planStep(t);
+                t.phase = 'think'; t.pt = 0; t.dur = Math.round(8 + t.label.length * 0.9);
+              });
+              t.phase = 'wait';
+            }
+            break;
+          case 'think':
+            if (t.pt >= t.dur) {
+              t.phase = 'wait';
+              send('act', t, Math.round(rnd(22, 30)), () => beginMove(t));
+            }
+            break;
+          case 'move':
+            if (t.pt >= t.dur) { t.cur = { ...t.to }; beginDo(t); }
+            else { const k = ease(t.pt / t.dur); t.cur = { x: t.from.x + (t.to.x - t.from.x) * k, y: t.from.y + (t.to.y - t.from.y) * k }; }
+            break;
+          case 'do': {
+            const k = Math.min(1, t.pt / t.dur);
+            if (s.a === 'type') { const w = byId(t.ws, s.w); w.v = w.v0 + (w.vt - w.v0) * k; }
+            if (s.a === 'drag') {
+              const w = byId(t.ws, s.w), e = ease(k);
+              w.x = w.x0 + (w.xt - w.x0) * e; w.y = w.y0 + (w.yt - w.y0) * e;
+              t.cur = { x: t.grab.x + (w.x - w.x0), y: t.grab.y + (w.y - w.y0) };
+            }
+            if (s.a === 'scroll') t.scroll = t.scroll0 + 0.16 * ease(k);
+            if (t.pt >= t.dur) endDo(t);
+            break;
+          }
+          case 'grade':
+            if (t.pt === 28) {
+              t.badge = { ok: t.success, r: t.reward };
+              t.glow = 1;
+              send('traj', t, 30, () => {
+                send('land', t, 30, () => land(t.reward), { r: t.reward });
+              }, { r: t.reward });
+            }
+            if (t.pt >= 96) { t.phase = 'out'; t.pt = 0; }
+            break;
+          case 'out':
+            if (t.pt >= 26) {
+              if (!holdApps && rng() < 0.5) t.ai = unusedApp(t);
+              placeWindow(t);
+              startEpisode(t, false);
+            }
+            break;
+        }
+        if (t.flashShot > 0) t.flashShot = Math.max(0, t.flashShot - 0.07);
+        if (t.glow > 0) t.glow = Math.max(0, t.glow - 0.012);
+        if (t.sync > 0) t.sync = Math.max(0, t.sync - 0.03);
+        for (const w of t.ws) {
+          if (w.f > 0) w.f = Math.max(0, w.f - 0.05);
+          if (w.t === 'toggle' || w.t === 'check') w.k += ((w.on ? 1 : 0) - w.k) * 0.22;
+          if (w.gone) w.gone = Math.min(1, w.gone + 0.06);
+        }
+        for (let i = t.ripples.length - 1; i >= 0; i--) if (++t.ripples[i].t > 26) t.ripples.splice(i, 1);
+      };
+
+      // The policy's decision for this step: where to act, and the action as text.
+      const planStep = (t) => {
+        const s = t.steps[t.si];
+        if (s.a === 'miss') {
+          // somewhere plausible but wrong
+          t.to = { x: rnd(0.1, 0.9), y: rnd(0.15, 0.9) };
+        } else if (s.a === 'scroll') {
+          t.to = { x: rnd(0.45, 0.6), y: rnd(0.5, 0.7) };
+        } else if (s.a === 'type') {
+          t.to = { ...t.cur };
+        } else {
+          const w = byId(t.ws, s.w);
+          const c = wPos(t, w);
+          t.to = s.end ? { x: Math.min(w.x + w.w * Math.min(1, w.v + 0.02), 0.97), y: c.y } : { x: c.x + rnd(-0.2, 0.2) * w.w, y: c.y + rnd(-0.15, 0.15) * w.h };
+        }
+        t.label = fmtAction(t, s, t.to);
+        t.decAt = frame;
+      };
+
+      const beginMove = (t) => {
+        const app = APPS[t.ai], s = t.steps[t.si];
+        t.from = { ...t.cur };
+        const dist = Math.hypot(t.to.x - t.from.x, t.to.y - t.from.y);
+        t.phase = 'move'; t.pt = 0;
+        t.dur = s.a === 'type' ? 2 : app.kind === 'phone' ? 8 : Math.round(12 + 22 * Math.min(1, dist));
+      };
+
+      const fmtAction = (t, s, p) => {
+        const phone = APPS[t.ai].kind === 'phone';
+        const [vx, vy] = vcoord(t, p);
+        if (s.a === 'type') { const str = s.s.length > 14 ? s.s.slice(0, 13) + '…' : s.s; return `type("${str}")`; }
+        if (s.a === 'scroll') return 'scroll(down, 3)';
+        if (s.a === 'drag') { const w = byId(t.ws, s.w), d = s.toW ? byId(t.ws, s.toW) : null; const [tx, ty] = vcoord(t, d ? { x: d.x + d.w / 2, y: d.y + d.h / 2 } : { x: s.to.x + w.w / 2, y: s.to.y + w.h / 2 }); return `drag(→ ${tx}, ${ty})`; }
+        return `${phone ? 'tap' : 'click'}(${vx}, ${vy})`;
+      };
+
+      const beginDo = (t) => {
+        const s = t.steps[t.si];
+        t.phase = 'do'; t.pt = 0;
+        actions++;
+        if (s.a === 'click' || s.a === 'miss') {
+          t.dur = 14;
+          t.ripples.push({ x: t.cur.x, y: t.cur.y, t: 0, bad: s.a === 'miss' });
+          if (s.a === 'click') {
+            const w = byId(t.ws, s.w);
+            w.f = 1;
+            for (const o of t.ws) if (o !== w && (o.t === 'input' || o.t === 'cell' || o.t === 'day' || o.t === 'line')) o.focus = 0;
+            if (w.t === 'toggle' || w.t === 'check') w.on = !w.on;
+            if (w.t === 'row' || w.t === 'icon' || w.t === 'thumb' || w.t === 'cell' || w.t === 'day') {
+              for (const o of t.ws) if (o.t === w.t && o.side === w.side) o.sel = 0;
+              w.sel = 1;
+            }
+            if (w.t === 'input' || w.t === 'cell' || w.t === 'day' || w.t === 'line') w.focus = 1;
+            if (w.tool) { for (const o of t.ws) if (o.tool) o.sel = 0; w.sel = 1; }
+            if (w.go) { t.goAt = 10; }
+          }
+        } else if (s.a === 'type') {
+          const w = byId(t.ws, s.w);
+          w.focus = 1; w.v0 = w.v; w.vt = s.add ? Math.min(1, w.v + s.add) : Math.min(1, Math.max(w.v, 0.15) + 0.5);
+          if (w.t === 'cell' || w.t === 'day') w.vt = 0.7;
+          t.dur = Math.round(18 + 2.4 * s.s.length);
+        } else if (s.a === 'drag') {
+          const w = byId(t.ws, s.w);
+          w.x0 = w.x; w.y0 = w.y;
+          if (s.toW) { const d = byId(t.ws, s.toW); w.xt = d.x; w.yt = d.y; } else { w.xt = s.to.x; w.yt = s.to.y; }
+          t.grab = { ...t.cur };
+          w.drag = 1;
+          t.dur = 34;
+        } else if (s.a === 'scroll') {
+          t.scroll0 = t.scroll; t.dur = 26;
+        }
+        t.last = t.label;
+        t.lastAt = frame;
+        t.history.push(t.last);
+      };
+
+      const endDo = (t) => {
+        const s = t.steps[t.si];
+        if (s.a === 'type' && s.then) { const o = byId(t.ws, s.then); if (o) { o.v = rnd(0.5, 0.9); o.ok = t.success || rng() < 0.5; } }
+        if (s.a === 'drag') { const w = byId(t.ws, s.w); w.drag = 0; if (s.toW) { w.gone = 0.01; byId(t.ws, s.toW).f = 1; } }
+        if (s.a === 'click' && t.goAt) { t.scr = 1; t.goAt = 0; }
+        t.si++;
+        if (t.si >= t.steps.length) { t.phase = 'grade'; t.pt = 0; t.label = t.success ? 'done()' : 'done()'; t.decAt = frame; }
+        else { t.phase = 'obs'; t.pt = 0; t.sent = false; }
+      };
+
+      const land = (r) => {
+        episodes++;
+        dots.push({ u: updates + rnd(0.08, 0.92), r, born: frame });
+        curSum += r; curN++;
+        if (curN >= K()) {
+          // what a training dashboard shows: the per-update mean, smoothed
+          const raw = curSum / curN;
+          ema = ema == null ? raw : ema + 0.35 * (raw - ema);
+          means.push(ema);
+          curSum = 0; curN = 0; updates++;
+          packets.push({ kind: 'upd', t: 0, dur: 38, cb: () => {
+            applied++;
+            polFlash = 1; polRing = 1; polSweep = 1;
+            tiles.forEach((tl) => { packets.push({ kind: 'sync', tile: tl, t: 0, dur: 30, cb: () => { tl.sync = 1; } }); });
+          } });
+          if (updates >= U_MAX && !resetting) resetting = 1;
+        }
+      };
+
+      // ─── Update ──────────────────────────────────────────────────────────────
+      const update = () => {
+        frame++;
+        for (const t of tiles) stepTile(t);
+        for (let i = packets.length - 1; i >= 0; i--) {
+          const p = packets[i];
+          if (++p.t >= p.dur) { packets.splice(i, 1); p.cb && p.cb(); }
+        }
+        if (polFlash > 0) polFlash = Math.max(0, polFlash - 0.02);
+        if (polRing > 0) polRing = Math.max(0, polRing - 0.016);
+        if (polSweep > 0) polSweep = Math.max(0, polSweep - 0.022);
+        const want = Math.max(12, updates + 3);
+        xMaxD += (want - xMaxD) * 0.04;
+        if (resetting) {
+          resetting++;
+          if (resetting < 150) chartAlpha = 1;
+          else if (resetting < 200) chartAlpha = 1 - (resetting - 150) / 50;
+          else if (resetting === 200) { means = []; dots = []; ema = null; curSum = 0; curN = 0; updates = 0; applied = 0; xMaxD = 12; run++; }
+          else if (resetting < 240) chartAlpha = (resetting - 200) / 40;
+          else { chartAlpha = 1; resetting = 0; }
+        }
+      };
+
+      // ─── Draw helpers ────────────────────────────────────────────────────────
+      const rr = (x, y, w, h, r) => {
+        r = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      };
+      // Text as the agent sees it at this size: runs of glyph-shaped blocks.
+      const glyphs = (x, y, w, h, frac, s, col) => {
+        const end = x + w * clamp(frac, 0, 1);
+        let cx = x, st = s;
+        ctx.fillStyle = col;
+        while (cx < end - 0.5) {
+          st = (st * 16807) % 2147483647;
+          const ww = h * (1.6 + ((st % 1000) / 1000) * 4.2);
+          const e = Math.min(cx + ww, end);
+          ctx.fillRect(cx, y, e - cx, h);
+          cx += ww + h * 1.1;
+        }
+        return Math.min(cx, end);
+      };
+      const cursorPath = (x, y, s) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y); ctx.lineTo(x, y + 11 * s); ctx.lineTo(x + 2.9 * s, y + 8.3 * s); ctx.lineTo(x + 4.9 * s, y + 12.6 * s);
+        ctx.lineTo(x + 6.7 * s, y + 11.8 * s); ctx.lineTo(x + 4.8 * s, y + 7.6 * s); ctx.lineTo(x + 8.6 * s, y + 7.6 * s); ctx.closePath();
+      };
+      const drawTracked = (str, x, y, sp) => { let cx = x; for (const ch of str) { ctx.fillText(ch, cx, y); cx += ctx.measureText(ch).width + sp; } };
+
+      let TH = {};
+      const theme = () => {
+        const txt = parseRGB(cssVar('--text-color', 'rgb(20,22,28)')) || [20, 22, 28];
+        const dark = (txt[0] + txt[1] + txt[2]) / 3 > 140;
+        TH = {
+          dark, ink: txt,
+          muted: cssVar('--muted-color', 'rgba(128,128,128,.75)'),
+          border: cssVar('--border-color', 'rgba(128,128,128,.28)'),
+          win: dark ? [26, 30, 39] : [255, 255, 255],
+          bar: dark ? [36, 41, 53] : [238, 240, 244],
+          page: dark ? [21, 24, 32] : [249, 250, 252],
+          term: dark ? [11, 13, 17] : [24, 27, 34],
+          card: dark ? [30, 34, 44] : [249, 250, 252],
+          line: dark ? 'rgba(255,255,255,0.09)' : 'rgba(0,0,0,0.09)',
+        };
+      };
+      const ink = (a) => rgba(TH.ink, a);
+
+      // ─── Draw: one widget ────────────────────────────────────────────────────
+      const drawWidget = (t, w, C, hue, dark) => {
+        if (w.gone >= 1) return;
+        const X = C.x + w.x * C.w, Y = C.y + (w.y - (w.page ? t.scroll : 0)) * C.h, Wd = w.w * C.w, Hd = w.h * C.h;
+        const u = Math.max(0.7, C.w / 170);
+        const inkA = (a) => (dark ? `rgba(220,226,235,${a})` : ink(a));
+        const gh = Math.max(1.2, Math.min(Hd * 0.42, 2.6 * u));
+        ctx.save();
+        if (w.gone) ctx.globalAlpha *= 1 - w.gone;
+        switch (w.t) {
+          case 'tabs': {
+            ctx.fillStyle = rgba(TH.bar, 1); ctx.fillRect(X, Y, Wd, Hd);
+            const tw = Math.min(Wd * 0.28, 60 * u);
+            ctx.fillStyle = rgba(TH.win, 1); rr(X + 4 * u, Y + Hd * 0.22, tw, Hd * 0.78 + 1, 3 * u); ctx.fill();
+            glyphs(X + 8 * u, Y + Hd * 0.5, tw * 0.6, gh * 0.8, 1, w.seed, ink(0.3));
+            glyphs(X + tw + 10 * u, Y + Hd * 0.5, tw * 0.5, gh * 0.8, 1, w.seed + 7, ink(0.16));
+            break;
+          }
+          case 'hdr': ctx.fillStyle = ink(0.06); ctx.fillRect(X, Y, Wd, Hd); break;
+          case 'bar':
+            ctx.fillStyle = w.strong ? inkA(dark ? 0.55 : 0.42) : inkA(w.alpha || 0.14);
+            rr(X, Y + (w.strong ? Hd * 0.15 : 0), Wd, w.strong ? Hd * 0.7 : Hd, 1.5 * u); ctx.fill();
+            break;
+          case 'txt': glyphs(X, Y + Hd / 2 - gh / 2, Wd, gh, 1, w.seed, inkA(0.22)); break;
+          case 'img': {
+            const g = ctx.createLinearGradient(X, Y, X + Wd, Y + Hd);
+            g.addColorStop(0, rgba(hue, 0.28)); g.addColorStop(1, rgba(ramp((APPS.indexOf(APPS[t.ai]) / 13 + 0.4) % 1), 0.18));
+            ctx.fillStyle = g; rr(X, Y, Wd, Hd, 3 * u); ctx.fill();
+            ctx.fillStyle = ink(0.12); ctx.beginPath(); ctx.moveTo(X + Wd * 0.1, Y + Hd * 0.85); ctx.lineTo(X + Wd * 0.38, Y + Hd * 0.45); ctx.lineTo(X + Wd * 0.58, Y + Hd * 0.7); ctx.lineTo(X + Wd * 0.72, Y + Hd * 0.55); ctx.lineTo(X + Wd * 0.92, Y + Hd * 0.85); ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 'input': {
+            if (!w.bare) {
+              ctx.fillStyle = dark ? 'rgba(255,255,255,0.04)' : rgba(TH.win, 1);
+              rr(X, Y, Wd, Hd, 3 * u); ctx.fill();
+              ctx.strokeStyle = w.focus ? rgba(hue, 0.9) : inkA(0.2); ctx.lineWidth = w.focus ? 1.3 : 1;
+              rr(X + 0.5, Y + 0.5, Wd - 1, Hd - 1, 3 * u); ctx.stroke();
+            } else if (w.focus) {
+              ctx.setLineDash([2, 2]); ctx.strokeStyle = rgba(hue, 0.7); ctx.lineWidth = 1; rr(X + 0.5, Y + 0.5, Wd - 1, Hd - 1, 2); ctx.stroke(); ctx.setLineDash([]);
+            }
+            const pad = Math.min(5 * u, Wd * 0.05);
+            const lineY = w.multi ? Y + pad + gh : Y + Hd / 2 - gh / 2;
+            const ex = glyphs(X + pad, lineY, Wd - pad * 2, w.bare ? gh * 1.6 : gh, w.v, w.seed, inkA(w.bare ? 0.6 : 0.5));
+            if (w.focus && Math.floor(frame / 18) % 2 === 0) { ctx.fillStyle = rgba(hue, 1); ctx.fillRect(ex + 1, lineY - gh * 0.5, 1.2, (w.bare ? gh * 1.6 : gh) * 2); }
+            break;
+          }
+          case 'btn': {
+            const f = w.f;
+            if (w.tool) {
+              ctx.fillStyle = w.sel ? rgba(hue, 0.35) : inkA(0.07); rr(X, Y, Wd, Hd, 2.5 * u); ctx.fill();
+              ctx.fillStyle = inkA(0.45); rr(X + Wd * 0.3, Y + Hd * 0.3, Wd * 0.4, Hd * 0.4, 1.5); ctx.fill();
+              break;
+            }
+            ctx.fillStyle = w.primary ? rgba(hue, 0.78 + 0.22 * f) : inkA(0.1 + 0.15 * f);
+            const sc = 1 - 0.06 * Math.sin(f * Math.PI);
+            rr(X + Wd * (1 - sc) / 2, Y + Hd * (1 - sc) / 2, Wd * sc, Hd * sc, 3 * u); ctx.fill();
+            if (w.glyph) { ctx.fillStyle = w.primary ? 'rgba(10,12,16,0.85)' : inkA(0.7); ctx.font = `700 ${Math.max(6, Hd * 0.62)}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(w.glyph, X + Wd / 2, Y + Hd / 2 + 0.5); }
+            else glyphs(X + Wd * 0.22, Y + Hd / 2 - gh / 2, Wd * 0.56, gh, 1, w.seed, w.primary ? 'rgba(10,12,16,0.55)' : inkA(0.4));
+            break;
+          }
+          case 'link': {
+            const ex = glyphs(X, Y + Hd / 2 - gh / 2, Wd, gh, 1, w.seed, rgba(hue, 0.85 + 0.15 * w.f));
+            if (w.f > 0) { ctx.fillStyle = rgba(hue, w.f); ctx.fillRect(X, Y + Hd / 2 + gh * 0.9, ex - X, 1); }
+            break;
+          }
+          case 'toggle': {
+            const on = w.k;
+            ctx.fillStyle = on > 0.5 ? rgba(hue, 0.35 + 0.55 * on) : inkA(0.18);
+            rr(X, Y, Wd, Hd, Hd / 2); ctx.fill();
+            const r = Hd * 0.38;
+            ctx.fillStyle = dark ? 'rgb(235,238,244)' : '#fff';
+            ctx.beginPath(); ctx.arc(X + Hd / 2 + (Wd - Hd) * on, Y + Hd / 2, r, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 'check': {
+            const s = Math.min(Wd, Hd * (C.h / C.w) * C.w / C.w) ;
+            const sz = Math.min(Wd, Hd);
+            ctx.strokeStyle = w.k > 0.5 ? rgba(hue, 1) : inkA(0.35); ctx.lineWidth = 1;
+            ctx.fillStyle = rgba(hue, 0.85 * w.k);
+            if (w.round) { ctx.beginPath(); ctx.arc(X + sz / 2, Y + sz / 2, sz / 2 - 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+            else { rr(X + 0.5, Y + 0.5, sz - 1, sz - 1, 2); ctx.fill(); ctx.stroke(); }
+            if (w.k > 0.4) { ctx.strokeStyle = `rgba(10,12,16,${w.k})`; ctx.lineWidth = Math.max(1, sz * 0.14); ctx.beginPath(); ctx.moveTo(X + sz * 0.25, Y + sz * 0.52); ctx.lineTo(X + sz * 0.43, Y + sz * 0.7); ctx.lineTo(X + sz * 0.76, Y + sz * 0.32); ctx.stroke(); }
+            void s;
+            break;
+          }
+          case 'cell': case 'day': {
+            ctx.strokeStyle = TH.line; ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, Wd, Hd);
+            if (w.t === 'day') { ctx.fillStyle = inkA(0.25); ctx.fillRect(X + 2 * u, Y + 2 * u, 3 * u, gh * 0.8); }
+            if (w.v > 0) {
+              if (w.t === 'day') { ctx.fillStyle = rgba(ramp(w.hue), 0.55); rr(X + 2 * u, Y + Hd * 0.45, (Wd - 4 * u) * Math.min(1, w.v * 1.3), Hd * 0.3, 1.5 * u); ctx.fill(); }
+              else glyphs(X + (w.num ? Wd * 0.25 : 3 * u), Y + Hd / 2 - gh / 2, Wd * 0.7, gh, w.v, w.seed, inkA(0.42));
+            }
+            if (w.sel || w.focus) { ctx.strokeStyle = rgba(hue, 1); ctx.lineWidth = 1.5; ctx.strokeRect(X + 1, Y + 1, Wd - 1, Hd - 1); }
+            break;
+          }
+          case 'row': {
+            if (w.side) { ctx.fillStyle = w.sel ? rgba(hue, 0.22) : 'rgba(0,0,0,0)'; rr(X + 2 * u, Y, Wd - 4 * u, Hd, 2.5 * u); ctx.fill(); glyphs(X + 6 * u, Y + Hd / 2 - gh / 2, Wd * 0.55, gh, 1, w.seed, inkA(w.sel ? 0.55 : 0.22)); break; }
+            ctx.fillStyle = w.sel ? rgba(hue, 0.18) : 'rgba(0,0,0,0)'; ctx.fillRect(X, Y, Wd, Hd);
+            ctx.fillStyle = TH.line; ctx.fillRect(X, Y + Hd - 0.5, Wd, 0.6);
+            const r = Math.min(Hd * 0.26, 6 * u);
+            ctx.fillStyle = rgba(ramp((w.seed % 100) / 100), 0.7); ctx.beginPath(); ctx.arc(X + 4 * u + r, Y + Hd / 2, r, 0, Math.PI * 2); ctx.fill();
+            glyphs(X + 8 * u + 2 * r, Y + Hd * 0.32, Wd * 0.45, gh, 1, w.seed, inkA(w.unread ? 0.6 : 0.35));
+            glyphs(X + 8 * u + 2 * r, Y + Hd * 0.6, Wd * 0.6, gh * 0.8, 1, w.seed + 3, inkA(0.16));
+            if (w.unread) { ctx.fillStyle = rgba(hue, 0.9); ctx.beginPath(); ctx.arc(X + Wd - 5 * u, Y + Hd / 2, 1.6 * u, 0, Math.PI * 2); ctx.fill(); }
+            break;
+          }
+          case 'thumb':
+            ctx.fillStyle = rgba(TH.win, 1); rr(X, Y, Wd, Hd, 2); ctx.fill();
+            ctx.strokeStyle = w.sel ? rgba(hue, 1) : inkA(0.18); ctx.lineWidth = w.sel ? 1.5 : 1; rr(X + 0.5, Y + 0.5, Wd - 1, Hd - 1, 2); ctx.stroke();
+            glyphs(X + Wd * 0.15, Y + Hd * 0.25, Wd * 0.6, gh * 0.7, 1, w.seed, inkA(0.3));
+            break;
+          case 'icon': {
+            ctx.fillStyle = w.sel ? rgba(hue, 0.16) : 'rgba(0,0,0,0)'; rr(X - 3 * u, Y - 2 * u, Wd + 6 * u, Hd + 4 * u, 3 * u); ctx.fill();
+            const iw = Wd * 0.8, ih = Hd * 0.58, ix = X + Wd * 0.1, iy = Y;
+            if (w.folder) {
+              ctx.fillStyle = rgba(hue, 0.55 + 0.4 * w.f);
+              rr(ix, iy + ih * 0.12, iw * 0.45, ih * 0.3, 1.5); ctx.fill(); rr(ix, iy + ih * 0.25, iw, ih * 0.75, 2); ctx.fill();
+            } else {
+              ctx.fillStyle = dark ? 'rgba(220,226,235,0.85)' : 'rgba(255,255,255,1)'; ctx.strokeStyle = inkA(0.3); ctx.lineWidth = 1;
+              rr(ix + iw * 0.15, iy, iw * 0.7, ih, 1.5); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = rgba(ramp((w.seed % 100) / 100), 0.8); ctx.fillRect(ix + iw * 0.22, iy + ih * 0.62, iw * 0.3, ih * 0.16);
+            }
+            glyphs(X + Wd * 0.1, Y + Hd * 0.78, Wd * 0.8, gh * 0.8, 1, w.seed, inkA(0.35));
+            break;
+          }
+          case 'frame':
+            ctx.fillStyle = dark ? 'rgba(255,255,255,0.035)' : '#fff'; ctx.fillRect(X, Y, Wd, Hd);
+            ctx.strokeStyle = inkA(0.14); ctx.lineWidth = 1; ctx.strokeRect(X + 0.5, Y + 0.5, Wd - 1, Hd - 1);
+            break;
+          case 'shape': {
+            const c = ramp(w.hue);
+            ctx.fillStyle = rgba(c, w.drag ? 0.85 : 0.65);
+            if (w.kind === 'rect') { rr(X, Y, Wd, Hd, 2.5 * u); ctx.fill(); }
+            else if (w.kind === 'circ') { const r = Math.min(Wd, Hd * C.h / C.w * C.w / C.w) / 2; ctx.beginPath(); ctx.ellipse(X + Wd / 2, Y + Hd / 2, Math.min(Wd, Hd) / 2, Math.min(Wd, Hd) / 2, 0, 0, Math.PI * 2); ctx.fill(); void r; }
+            else if (w.kind === 'txt') { glyphs(X, Y + Hd * 0.2, Wd, Hd * 0.6, 1, w.seed, rgba(c, 0.9)); }
+            else if (w.kind === 'chart') {
+              ctx.fillStyle = rgba(TH.win, 1); ctx.fillRect(X, Y, Wd, Hd); ctx.strokeStyle = inkA(0.2); ctx.strokeRect(X + 0.5, Y + 0.5, Wd - 1, Hd - 1);
+              for (let b = 0; b < 4; b++) { const bh = Hd * (0.25 + 0.15 * b); ctx.fillStyle = rgba(ramp(b / 4), 0.75); ctx.fillRect(X + Wd * (0.12 + b * 0.2), Y + Hd - bh - 3, Wd * 0.12, bh); }
+            }
+            if (w.drag || w.f) { ctx.strokeStyle = rgba(hue, 1); ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.strokeRect(X - 1.5, Y - 1.5, Wd + 3, Hd + 3); ctx.setLineDash([]); }
+            break;
+          }
+          case 'line': {
+            const lh = gh;
+            const y = Y + Hd / 2 - lh / 2;
+            let x = X + (w.ind || 0) * 7 * u;
+            if (w.code) { ctx.fillStyle = inkA(0.18); ctx.fillRect(X - 9 * u, y, 4 * u, lh); }
+            if (w.prompt) { ctx.fillStyle = rgba(GOOD, 0.95); ctx.fillRect(x, y, lh * 1.3, lh); x += lh * 2.4; }
+            if (w.term) {
+              const col = w.out ? (w.ok === false ? rgba(BAD, 0.8) : w.ok ? rgba(GOOD, 0.55) : 'rgba(220,226,235,0.35)') : 'rgba(230,236,244,0.85)';
+              const ex = glyphs(x, y, Wd - (x - X), lh, w.v, w.seed, col);
+              if (w.focus && !w.out && Math.floor(frame / 18) % 2 === 0) { ctx.fillStyle = 'rgba(230,236,244,0.9)'; ctx.fillRect(ex + 1, y - 0.5, lh * 0.9, lh + 1); }
+            } else {
+              // syntax: a few runs, each its own colour
+              const end = x + (Wd - (x - X)) * w.v;
+              let cx = x, st = w.seed, k = 0;
+              while (cx < end - 0.5) {
+                st = (st * 16807) % 2147483647;
+                const ww = lh * (1.8 + ((st % 1000) / 1000) * 4.5);
+                ctx.fillStyle = k % 3 === 0 ? rgba(ramp(((st >> 4) % 100) / 100), 0.85) : inkA(0.42);
+                ctx.fillRect(cx, y, Math.min(ww, end - cx), lh);
+                cx += ww + lh * 1.1; k++;
+              }
+              if (w.focus && Math.floor(frame / 18) % 2 === 0) { ctx.fillStyle = rgba(hue, 1); ctx.fillRect(Math.min(cx, end) + 1, y - lh * 0.4, 1.2, lh * 1.8); }
+            }
+            break;
+          }
+          case 'app': {
+            const c = ramp(w.hue);
+            ctx.fillStyle = rgba(c, 0.62 + 0.38 * w.f);
+            const s = Math.min(Wd, Hd);
+            rr(X + (Wd - s) / 2, Y, s, s, s * 0.28); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(X + Wd / 2, Y + s / 2, s * 0.17, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 'roads': {
+            ctx.fillStyle = dark ? 'rgba(80,110,90,0.12)' : 'rgba(120,180,130,0.14)';
+            ctx.beginPath(); ctx.ellipse(X + Wd * 0.75, Y + Hd * 0.3, Wd * 0.16, Hd * 0.22, 0.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = dark ? 'rgba(80,140,220,0.14)' : 'rgba(120,170,235,0.22)';
+            ctx.beginPath(); ctx.moveTo(X, Y + Hd * 0.78); ctx.bezierCurveTo(X + Wd * 0.3, Y + Hd * 0.7, X + Wd * 0.5, Y + Hd * 0.95, X + Wd, Y + Hd * 0.85); ctx.lineTo(X + Wd, Y + Hd); ctx.lineTo(X, Y + Hd); ctx.fill();
+            ctx.strokeStyle = inkA(0.13); ctx.lineCap = 'round';
+            let st = w.seed;
+            for (let i = 0; i < 9; i++) {
+              st = (st * 16807) % 2147483647; const a = (st % 1000) / 1000; st = (st * 16807) % 2147483647; const b = (st % 1000) / 1000;
+              ctx.lineWidth = i < 3 ? 2.6 * u : 1.2 * u;
+              ctx.beginPath();
+              if (i % 2) { ctx.moveTo(X, Y + Hd * a); ctx.bezierCurveTo(X + Wd * 0.4, Y + Hd * b, X + Wd * 0.6, Y + Hd * a, X + Wd, Y + Hd * b); }
+              else { ctx.moveTo(X + Wd * a, Y); ctx.bezierCurveTo(X + Wd * b, Y + Hd * 0.4, X + Wd * a, Y + Hd * 0.6, X + Wd * b, Y + Hd); }
+              ctx.stroke();
+            }
+            ctx.lineCap = 'butt';
+            break;
+          }
+          case 'pin': {
+            const c = ramp(w.hue), cx = X + Wd / 2, r = Math.min(Wd, Hd) * 0.3 + 1.2 * u;
+            ctx.fillStyle = rgba(c, 0.9);
+            ctx.beginPath(); ctx.arc(cx, Y + r, r, Math.PI, 0); ctx.lineTo(cx, Y + r * 2.8); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(cx, Y + r, r * 0.4, 0, Math.PI * 2); ctx.fill();
+            if (w.f > 0) { ctx.strokeStyle = rgba(c, w.f); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, Y + r * 2.8, (1 - w.f) * 12 * u + 2, 0, Math.PI * 2); ctx.stroke(); }
+            break;
+          }
+        }
+        ctx.restore();
+      };
+
+      // ─── Draw: one machine ───────────────────────────────────────────────────
+      const drawTile = (t) => {
+        const app = APPS[t.ai], hue = app.hue, wn = t.win, C = t.con;
+        const phone = app.kind === 'phone';
+        let alpha = 1;
+        if (t.phase === 'boot') alpha = Math.min(1, t.pt / 20);
+        if (t.phase === 'out') alpha = 1 - t.pt / 26;
+        const hov = hover && hover.tile === t;
+
+        // the window itself
+        ctx.save();
+        ctx.fillStyle = rgba(TH.win, 1);
+        const rad = phone ? Math.min(12, wn.w * 0.16) : 7;
+        rr(wn.x, wn.y, wn.w, wn.h, rad); ctx.fill();
+        let edge = TH.border, lw = 1;
+        if (t.glow > 0 && t.badge) { edge = rgba(t.badge.ok ? GOOD : BAD, 0.25 + 0.75 * t.glow); lw = 1 + t.glow; }
+        else if (t.sync > 0) { edge = rgba(MID, 0.3 + 0.6 * t.sync); lw = 1.3; }
+        else if (hov) { edge = rgba(hue, 0.9); lw = 1.4; }
+        ctx.strokeStyle = edge; ctx.lineWidth = lw; rr(wn.x + 0.5, wn.y + 0.5, wn.w - 1, wn.h - 1, rad); ctx.stroke();
+        if (t.glow > 0 && t.badge) {
+          ctx.shadowColor = rgba(t.badge.ok ? GOOD : BAD, 0.6 * t.glow); ctx.shadowBlur = 16 * t.glow;
+          rr(wn.x + 0.5, wn.y + 0.5, wn.w - 1, wn.h - 1, rad); ctx.stroke(); ctx.shadowBlur = 0;
+        }
+
+        if (!phone) {
+          // title bar, in the OS's own dialect
+          ctx.save(); rr(wn.x, wn.y, wn.w, wn.h, rad); ctx.clip();
+          ctx.fillStyle = rgba(TH.bar, 1); ctx.fillRect(wn.x, wn.y, wn.w, t.tb);
+          ctx.fillStyle = TH.line; ctx.fillRect(wn.x, wn.y + t.tb - 0.5, wn.w, 0.7);
+          ctx.restore();
+          const cy = wn.y + t.tb / 2, d = Math.max(1.7, t.tb * 0.16);
+          let tx = wn.x + 7, rx = wn.x + wn.w - 7;
+          if (app.os === 'mac') {
+            [[255, 95, 87], [254, 188, 46], [40, 200, 64]].forEach((c, i) => { ctx.fillStyle = rgba(c, TH.dark ? 0.75 : 0.9); ctx.beginPath(); ctx.arc(wn.x + 7 + d + i * (d * 2 + 2.4), cy, d, 0, Math.PI * 2); ctx.fill(); });
+            tx = wn.x + 7 + 3 * (d * 2 + 2.4) + 3;
+          } else if (app.os === 'win') {
+            ctx.strokeStyle = ink(0.45); ctx.lineWidth = 1;
+            const s = d * 1.1;
+            ctx.beginPath(); ctx.moveTo(rx - s, cy - s); ctx.lineTo(rx + s, cy + s); ctx.moveTo(rx + s, cy - s); ctx.lineTo(rx - s, cy + s); ctx.stroke();
+            ctx.strokeRect(rx - 4.4 * s - s, cy - s, 2 * s, 2 * s);
+            ctx.beginPath(); ctx.moveTo(rx - 8.6 * s - s, cy); ctx.lineTo(rx - 8.6 * s + s, cy); ctx.stroke();
+            rx -= 11 * s;
+          } else {
+            ctx.fillStyle = ink(0.14); ctx.beginPath(); ctx.arc(rx - d, cy, d * 1.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = ink(0.55); ctx.lineWidth = 1; const s = d * 0.6;
+            ctx.beginPath(); ctx.moveTo(rx - d - s, cy - s); ctx.lineTo(rx - d + s, cy + s); ctx.moveTo(rx - d + s, cy - s); ctx.lineTo(rx - d - s, cy + s); ctx.stroke();
+            rx -= d * 4;
+          }
+          const fs = Math.max(6.5, Math.min(9, t.tb * 0.62));
+          ctx.font = `600 ${fs}px ${MONO}`; ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left'; ctx.fillStyle = ink(0.5);
+          ctx.fillText(app.title, tx, cy + 0.5);
+          const titleEnd = tx + ctx.measureText(app.title).width + 8;
+          // the last action, in the title bar, as the agent emitted it
+          if (t.last && frame - t.lastAt < 150) {
+            const a = clamp(1 - (frame - t.lastAt - 110) / 40, 0, 1);
+            ctx.font = `${fs}px ${MONO}`; ctx.textAlign = 'right';
+            let s = t.last; const room = rx - titleEnd;
+            while (s.length > 4 && ctx.measureText(s).width > room) s = s.slice(0, -2);
+            if (s !== t.last) s = s.slice(0, -1) + '…';
+            if (room > 30) { ctx.fillStyle = rgba(t.steps[Math.max(0, t.si - (t.phase === 'do' ? 0 : 1))] && t.steps[Math.max(0, t.si - (t.phase === 'do' ? 0 : 1))].a === 'miss' && !t.success ? BAD : hue, 0.95 * a); ctx.fillText(s, rx, cy + 0.5); }
+          }
+        } else {
+          // status bar + camera + home indicator
+          ctx.fillStyle = ink(0.55); ctx.font = `600 ${Math.max(5.5, wn.w * 0.07)}px ${MONO}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+          const sy = wn.y + (C.y - wn.y) / 2 + 0.5;
+          ctx.fillText('9:41', wn.x + wn.w * 0.12, sy);
+          ctx.fillStyle = ink(0.4); rr(wn.x + wn.w * 0.74, sy - 1.6, wn.w * 0.13, 3.2, 1); ctx.fill();
+          ctx.fillStyle = ink(0.75);
+          if (app.os === 'ios') { rr(wn.x + wn.w * 0.38, wn.y + 2.2, wn.w * 0.24, Math.max(3, (C.y - wn.y) * 0.5), 3); ctx.fill(); }
+          else { ctx.beginPath(); ctx.arc(wn.x + wn.w / 2, sy, 1.6, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = ink(0.35); rr(wn.x + wn.w * 0.33, wn.y + wn.h - Math.max(3.5, wn.h * 0.028), wn.w * 0.34, 1.8, 1); ctx.fill();
+        }
+
+        // content
+        ctx.save();
+        rr(C.x, C.y, C.w, C.h, phone ? 3 : 0); ctx.clip();
+        ctx.globalAlpha = alpha;
+        const dark = !!app.dark;
+        ctx.fillStyle = dark ? rgba(TH.term, 1) : app.kind === 'phone' ? rgba(TH.win, 1) : rgba(TH.page, 1);
+        ctx.fillRect(C.x, C.y, C.w, C.h);
+        for (const w of t.ws) if (w.scr === t.scr && !w.drag) drawWidget(t, w, C, hue, dark);
+        for (const w of t.ws) if (w.scr === t.scr && w.drag) drawWidget(t, w, C, hue, dark);
+
+        // screenshot taken: the frame the policy is about to see
+        if (t.flashShot > 0) { ctx.fillStyle = `rgba(255,255,255,${0.16 * t.flashShot})`; ctx.fillRect(C.x, C.y, C.w, C.h); }
+
+        // verifier: reads the end state, top to bottom
+        if (t.phase === 'grade' && t.pt < 30) {
+          const k = t.pt / 28, y = C.y + C.h * easeOut(Math.min(1, k));
+          const g = ctx.createLinearGradient(0, y - 22, 0, y);
+          g.addColorStop(0, rgba(MID, 0)); g.addColorStop(1, rgba(MID, 0.22));
+          ctx.fillStyle = g; ctx.fillRect(C.x, y - 22, C.w, 22);
+          ctx.fillStyle = rgba(MID, 0.95); ctx.fillRect(C.x, y - 1, C.w, 1.4);
+        }
+        ctx.restore();
+
+        // ripples and the pointer
+        ctx.save();
+        rr(C.x, C.y, C.w, C.h, 0); ctx.clip();
+        for (const r of t.ripples) {
+          const p = toScreen(t, r), k = r.t / 26;
+          ctx.strokeStyle = rgba(r.bad ? BAD : hue, (1 - k) * 0.95); ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2 + easeOut(k) * (phone ? 13 : 10), 0, Math.PI * 2); ctx.stroke();
+          if (r.bad && k < 0.6) { ctx.strokeStyle = rgba(BAD, 0.9 * (1 - k / 0.6)); const s = 3; ctx.beginPath(); ctx.moveTo(p.x - s, p.y - s); ctx.lineTo(p.x + s, p.y + s); ctx.moveTo(p.x + s, p.y - s); ctx.lineTo(p.x - s, p.y + s); ctx.stroke(); }
+        }
+        const p = toScreen(t, t.cur);
+        if (phone) {
+          const showing = t.phase === 'do' || t.phase === 'move';
+          if (showing && alpha > 0.2) { ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.strokeStyle = 'rgba(20,22,28,0.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        } else if (alpha > 0.05) {
+          const s = clamp(C.w / 150, 0.75, 1.05);
+          ctx.globalAlpha = Math.min(1, alpha * 1.4);
+          ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+          cursorPath(p.x, p.y, s); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = 'rgba(12,14,18,0.95)'; ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+
+        // the grade
+        if (t.badge) {
+          const ok = t.badge.ok, c = ok ? GOOD : BAD;
+          const a = t.phase === 'out' ? 1 - t.pt / 26 : Math.min(1, (t.pt - 28) / 8 + (t.phase !== 'grade' ? 1 : 0));
+          if (a > 0) {
+            const fs = clamp(C.w / 17, 8, 10.5);
+            ctx.font = `800 ${fs}px ${MONO}`;
+            const label = (ok ? '✓ ' : '✗ ') + t.badge.r.toFixed(2);
+            const bw = ctx.measureText(label).width + 10, bh = fs + 7;
+            const bx = C.x + C.w - bw - 5, by = C.y + 5;
+            ctx.globalAlpha = a;
+            const pop = t.phase === 'grade' ? 1 + 0.25 * Math.max(0, 1 - (t.pt - 28) / 10) : 1;
+            ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.scale(pop, pop); ctx.translate(-(bx + bw / 2), -(by + bh / 2));
+            ctx.fillStyle = rgba(TH.card, 0.96); rr(bx, by, bw, bh, bh / 2); ctx.fill();
+            ctx.strokeStyle = rgba(c, 1); ctx.lineWidth = 1.2; rr(bx + 0.5, by + 0.5, bw - 1, bh - 1, bh / 2); ctx.stroke();
+            ctx.fillStyle = rgba(c, 1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
+            ctx.restore();
+            ctx.globalAlpha = 1;
+          }
+        }
+        ctx.restore();
+      };
+
+      // ─── Draw: everything ────────────────────────────────────────────────────
+      const chartX = (u) => chart.x + (u / xMaxD) * chart.w;
+      const chartY = (r) => chart.y + chart.h - r * chart.h;
+      const headPoint = () => {
+        if (!means.length) return { x: chartX(0), y: chartY(curN ? curSum / curN : 0.15) };
+        const i = means.length - 1;
+        return { x: chartX(i + 0.5), y: chartY(means[i]) };
+      };
+      const polOut = () => orient === 'h' ? { x: pol.x + pol.w, y: pol.y + pol.h * 0.4 } : { x: pol.x + pol.w * 0.3, y: pol.y + pol.h };
+      const polIn = () => orient === 'h' ? { x: pol.x + pol.w, y: pol.y + pol.h * 0.7 } : { x: pol.x + pol.w * 0.7, y: pol.y + pol.h };
+      const quad = (a, c, b, t) => { const m = 1 - t; return { x: m * m * a.x + 2 * m * t * c.x + t * t * b.x, y: m * m * a.y + 2 * m * t * c.y + t * t * b.y }; };
+
+      const draw = () => {
+        theme();
+        ctx.clearRect(0, 0, W, H);
+        ctx.textBaseline = 'alphabetic';
+
+        // eyebrows
+        ctx.font = `9px ${MONO}`; ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.6; ctx.textAlign = 'left';
+        drawTracked('LIVE COMPUTERS', fleet.x, fleet.y - 10, 1.6);
+        if (orient === 'h') { drawTracked('ONE POLICY', pol.x, pol.y - 10, 1.6); drawTracked('EPISODE REWARD', chart.x - 18, chart.y - 14, 1.6); }
+        else { drawTracked('EPISODE REWARD', chart.x - 18, chart.y - 10, 1.6); }
+        ctx.globalAlpha = 1;
+
+        // wires
+        for (const t of tiles) {
+          const P = wireOf(t);
+          ctx.strokeStyle = TH.border; ctx.globalAlpha = 0.8; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y); ctx.bezierCurveTo(P[1].x, P[1].y, P[2].x, P[2].y, P[3].x, P[3].y); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        // new weights travelling out to every machine
+        for (const p of packets) if (p.kind === 'sync') {
+          const P = wireOf(p.tile), k = p.t / p.dur;
+          ctx.strokeStyle = rgba(MID, 0.9 * (1 - k * 0.5)); ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let j = 0; j <= 10; j++) { const tt = clamp(1 - k - 0.12 + j * 0.012, 0, 1); const q = bez(P, tt); j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+          ctx.stroke();
+        }
+
+        for (const t of tiles) drawTile(t);
+
+        // traffic on the wires: screenshots in, actions out, finished episodes on to the trainer
+        for (const p of packets) {
+          if (p.kind === 'obs') {
+            const P = wireOf(p.tile), q = bez(P, ease(p.t / p.dur)), hue = APPS[p.tile.ai].hue;
+            const w = 11, h = 7.5;
+            ctx.fillStyle = rgba(TH.card, 1); rr(q.x - w / 2 - 1, q.y - h / 2 - 1, w + 2, h + 2, 1.5); ctx.fill();
+            for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) { ctx.fillStyle = rgba(ramp(((p.tile.ai * 3 + a + b * 2) % 7) / 7), 0.55 + 0.4 * ((a + b) % 2)); ctx.fillRect(q.x - w / 2 + a * (w / 3) + 0.4, q.y - h / 2 + b * (h / 2) + 0.4, w / 3 - 0.8, h / 2 - 0.8); }
+            ctx.strokeStyle = rgba(hue, 0.9); ctx.lineWidth = 1; rr(q.x - w / 2 - 0.5, q.y - h / 2 - 0.5, w + 1, h + 1, 1.5); ctx.stroke();
+          } else if (p.kind === 'act') {
+            const P = wireOf(p.tile), q = bez(P, 1 - ease(p.t / p.dur)), hue = APPS[p.tile.ai].hue;
+            ctx.fillStyle = rgba(hue, 0.25); ctx.beginPath(); ctx.arc(q.x, q.y, 6.5, 0, Math.PI * 2); ctx.fill();
+            cursorPath(q.x - 2.5, q.y - 4.5, 0.72); ctx.fillStyle = rgba(hue, 1); ctx.fill(); ctx.strokeStyle = TH.dark ? 'rgba(10,12,16,0.9)' : 'rgba(255,255,255,0.95)'; ctx.lineWidth = 0.8; ctx.stroke();
+          } else if (p.kind === 'traj') {
+            const P = wireOf(p.tile), q = bez(P, ease(p.t / p.dur)), c = rcol(p.r);
+            ctx.fillStyle = rgba(c, 0.25); ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = rgba(c, 1); ctx.beginPath(); ctx.arc(q.x, q.y, 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // the policy
+        drawPolicy();
+
+        // policy → reward: finished episodes travel on, updates travel back
+        const po = polOut(), pi = polIn();
+        const hp = headPoint();
+        ctx.save(); ctx.globalAlpha = chartAlpha;
+        ctx.strokeStyle = TH.border; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        const tgtIn = orient === 'h' ? { x: chart.x - 4, y: chart.y + chart.h * 0.42 } : { x: chart.x + chart.w * 0.3, y: chart.y - 4 };
+        const cIn = orient === 'h' ? { x: (po.x + tgtIn.x) / 2, y: po.y } : { x: po.x, y: (po.y + tgtIn.y) / 2 };
+        ctx.beginPath(); ctx.moveTo(po.x, po.y); ctx.quadraticCurveTo(cIn.x, cIn.y, tgtIn.x, tgtIn.y); ctx.stroke();
+        const back = orient === 'h' ? { x: chart.x - 4, y: chart.y + chart.h * 0.78 } : { x: chart.x + chart.w * 0.7, y: chart.y - 4 };
+        const cBack = orient === 'h' ? { x: (pi.x + back.x) / 2, y: pi.y } : { x: pi.x, y: (pi.y + back.y) / 2 };
+        ctx.beginPath(); ctx.moveTo(back.x, back.y); ctx.quadraticCurveTo(cBack.x, cBack.y, pi.x, pi.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = `8.5px ${MONO}`; ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.6 * chartAlpha;
+        if (orient === 'h') {
+          ctx.textAlign = 'center';
+          ctx.fillText('rollouts', (po.x + tgtIn.x) / 2, Math.min(po.y, tgtIn.y) - 6);
+          ctx.fillText('update', (pi.x + back.x) / 2, Math.max(pi.y, back.y) + 13);
+        }
+        ctx.globalAlpha = 1;
+        for (const p of packets) {
+          if (p.kind === 'land') {
+            const k = ease(p.t / p.dur);
+            const dest = { x: chartX(updates + 0.5), y: chartY(p.r) };
+            const q = k < 0.5 ? quad(po, cIn, tgtIn, k * 2) : { x: tgtIn.x + (dest.x - tgtIn.x) * (k - 0.5) * 2, y: tgtIn.y + (dest.y - tgtIn.y) * (k - 0.5) * 2 };
+            const c = rcol(p.r);
+            ctx.fillStyle = rgba(c, 0.25); ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = rgba(c, 1); ctx.beginPath(); ctx.arc(q.x, q.y, 2.8, 0, Math.PI * 2); ctx.fill();
+          } else if (p.kind === 'upd') {
+            const k = ease(p.t / p.dur);
+            const q = k < 0.35 ? { x: hp.x + (back.x - hp.x) * k / 0.35, y: hp.y + (back.y - hp.y) * k / 0.35 } : quad(back, cBack, pi, (k - 0.35) / 0.65);
+            ctx.fillStyle = rgba(MID, 0.3); ctx.beginPath(); ctx.arc(q.x, q.y, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = rgba(MID, 1); ctx.beginPath(); ctx.arc(q.x, q.y, 3.6, 0, Math.PI * 2); ctx.fill();
+            ctx.font = `700 9px ${MONO}`; ctx.textAlign = 'center'; ctx.fillStyle = rgba(MID, 1);
+            ctx.fillText('∇', q.x, q.y - 9);
+          }
+        }
+        ctx.restore();
+
+        drawChart();
+
+        // caption
+        ctx.font = `9.5px ${MONO}`; ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.62; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        if (orient === 'h') ctx.fillText('screenshots in · clicks, keys and taps out · every episode graded on the final screen', fleet.x, H - 12);
+        ctx.globalAlpha = 1;
+
+        out.m.textContent = String(tiles.length);
+        out.a.textContent = actions.toLocaleString('en-US');
+        out.e.textContent = episodes.toLocaleString('en-US');
+        out.u.textContent = String(applied);
+      };
+
+      const drawPolicy = () => {
+        const { x, y, w, h } = pol;
+        const H_ = orient === 'h';
+        ctx.save();
+        if (polRing > 0) {
+          ctx.strokeStyle = rgba(MID, polRing * 0.7); ctx.lineWidth = 1.5;
+          const g = (1 - polRing) * 14;
+          rr(x - g, y - g, w + 2 * g, h + 2 * g, 12 + g); ctx.stroke();
+        }
+        ctx.fillStyle = rgba(TH.card, 1); rr(x, y, w, h, 12); ctx.fill();
+        ctx.shadowColor = rgba(MID, 0.5 * polFlash); ctx.shadowBlur = 22 * polFlash;
+        ctx.strokeStyle = polFlash > 0.05 ? rgba(MID, 0.35 + 0.65 * polFlash) : TH.border; ctx.lineWidth = 1 + polFlash;
+        rr(x + 0.5, y + 0.5, w - 1, h - 1, 12); ctx.stroke(); ctx.shadowBlur = 0;
+
+        // header: which model, which weights
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        ctx.font = `700 10px ${MONO}`; ctx.fillStyle = TH.dark ? 'rgba(235,238,244,0.92)' : ink(0.85);
+        ctx.fillText('VLM', x + 10, y + 13);
+        ctx.font = `9px ${MONO}`; ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.8;
+        ctx.fillText('policy', x + 10 + ctx.measureText('VLM ').width + 4, y + 13.5);
+        ctx.globalAlpha = 1;
+        if (polFlash > 0.05) { ctx.fillStyle = rgba(MID, 0.25 * polFlash); rr(x + w - 44, y + 4, 36, 18, 9); ctx.fill(); }
+        drawTheta(x + w - 10, y + 13, 'right');
+        if (H_) {
+          ctx.font = `8px ${MONO}`; ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.55;
+          const g0 = slotGeom(tiles[0] || { slot: 0 });
+          drawTracked('SCREEN', g0.thumb.x, y + 32, 1.2);
+          drawTracked('NEXT ACTION', g0.text.x, y + 32, 1.2);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = TH.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 8, y + 39.5); ctx.lineTo(x + w - 8, y + 39.5); ctx.stroke();
+        }
+
+        // one row per machine: the screenshot it sent, the action being decoded for it
+        const n = tiles.length;
+        for (const t of tiles) {
+          const g = slotGeom(t), hue = APPS[t.ai].hue, i = t.slot;
+          // a weight update sweeps the batch top to bottom
+          const sw = polSweep > 0 ? clamp(1 - Math.abs((1 - polSweep) * (n + 2) - 1 - i) / 1.5, 0, 1) : 0;
+          if (sw > 0) { ctx.fillStyle = rgba(MID, 0.18 * sw); rr(g.row.x, g.row.y + 1, g.row.w, g.row.h - 2, 5); ctx.fill(); }
+          if (hover && hover.tile === t) { ctx.fillStyle = rgba(hue, 0.1); rr(g.row.x, g.row.y + 1, g.row.w, g.row.h - 2, 5); ctx.fill(); }
+
+          // the screenshot
+          const T = g.thumb, fresh = t.snapAt != null ? clamp(1 - (frame - t.snapAt) / 30, 0, 1) : 0;
+          ctx.fillStyle = ink(0.06); rr(T.x, T.y, T.w, T.h, 2.5); ctx.fill();
+          if (t.snapOk && t.snapC) {
+            ctx.save(); rr(T.x, T.y, T.w, T.h, 2.5); ctx.clip();
+            const ar = t.snapC.width / t.snapC.height;
+            let dw = T.w, dh = T.w / ar;
+            if (dh > T.h) { dh = T.h; dw = T.h * ar; }
+            ctx.globalAlpha = 0.95;
+            ctx.drawImage(t.snapC, T.x + (T.w - dw) / 2, T.y + (T.h - dh) / 2, dw, dh);
+            ctx.restore();
+          }
+          ctx.strokeStyle = fresh > 0 ? rgba(hue, 0.4 + 0.6 * fresh) : TH.border; ctx.lineWidth = 1 + fresh;
+          rr(T.x + 0.5, T.y + 0.5, T.w - 1, T.h - 1, 2.5); ctx.stroke();
+
+          // the action, decoded one character at a time
+          const label = t.label || '';
+          const decoding = t.phase === 'think' || (t.phase === 'grade' && frame - t.decAt < 12);
+          const k = decoding ? clamp((frame - t.decAt) / Math.max(1, t.phase === 'think' ? t.dur : 10), 0, 1) : 1;
+          let str = label.slice(0, Math.round(label.length * k));
+          const done = label === 'done()';
+          let col, alpha;
+          if (!label || t.phase === 'boot') { str = '…'; col = TH.ink; alpha = 0.25; }
+          else if (done) { col = t.success ? GOOD : BAD; alpha = t.phase === 'out' ? 0.5 : 0.95; }
+          else if (t.phase === 'think') { col = hue; alpha = 1; }
+          else if (t.phase === 'wait' || t.phase === 'move') { col = hue; alpha = 0.7; }
+          else { col = TH.ink; alpha = 0.45; }
+          const fs = H_ ? clamp(g.row.h * 0.42, 7.5, 9.5) : 7.5;
+          ctx.font = `${t.phase === 'think' ? 700 : 400} ${fs}px ${MONO}`;
+          ctx.textAlign = H_ ? 'left' : 'center'; ctx.textBaseline = 'middle';
+          const maxW = H_ ? g.text.max - g.text.x : g.text.max;
+          while (str.length > 3 && ctx.measureText(str).width > maxW) str = str.slice(0, -2) + '…';
+          ctx.fillStyle = rgba(col, alpha);
+          ctx.fillText(str, g.text.x, g.text.y + 0.5);
+          if (decoding && k < 1 && Math.floor(frame / 6) % 2 === 0) {
+            const tw = ctx.measureText(str).width;
+            const cx = H_ ? g.text.x + tw + 1.5 : g.text.x + tw / 2 + 1.5;
+            ctx.fillRect(cx, g.text.y - fs * 0.45, fs * 0.55, fs * 0.9);
+          }
+          if (H_) { ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.5; ctx.font = `9px ${MONO}`; ctx.textAlign = 'center'; ctx.fillText('→', T.x + T.w + 8, g.text.y + 0.5); ctx.globalAlpha = 1; }
+        }
+
+        if (H_) {
+          ctx.font = `8px ${MONO}`; ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.6; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`${n} screens → ${n} actions`, x + w / 2, y + h - 11);
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      };
+
+      // θ in a serif, so it never reads as a zero
+      const drawTheta = (cx, cy, align) => {
+        ctx.save(); ctx.textBaseline = 'middle'; ctx.fillStyle = TH.muted;
+        ctx.font = `italic 12px Georgia, 'Times New Roman', serif`; const a = ctx.measureText('θ').width;
+        ctx.font = `10px ${MONO}`; const n = String(applied), b = ctx.measureText(n).width;
+        const x0 = align === 'center' ? cx - (a + b + 1) / 2 : cx - (a + b + 1);
+        ctx.textAlign = 'left'; ctx.font = `italic 12px Georgia, 'Times New Roman', serif`; ctx.fillText('θ', x0, cy);
+        ctx.font = `10px ${MONO}`; ctx.fillText(n, x0 + a + 1, cy + 3);
+        ctx.restore();
+      };
+
+      const drawChart = () => {
+        const { x, y, w, h } = chart;
+        ctx.save();
+        ctx.globalAlpha = chartAlpha;
+        ctx.font = `8.5px ${MONO}`; ctx.textBaseline = 'middle';
+        // axes
+        for (const r of [0, 0.5, 1]) {
+          const yy = chartY(r);
+          ctx.strokeStyle = r === 0 ? TH.border : TH.line; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x, Math.round(yy) + 0.5); ctx.lineTo(x + w, Math.round(yy) + 0.5); ctx.stroke();
+          ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.7 * chartAlpha; ctx.textAlign = 'right';
+          ctx.fillText(r.toFixed(1), x - 5, yy);
+          ctx.globalAlpha = chartAlpha;
+        }
+        ctx.textAlign = 'right'; ctx.fillStyle = TH.muted; ctx.globalAlpha = 0.6 * chartAlpha;
+        ctx.fillText('policy updates →', x + w, y + h + 12);
+        ctx.textAlign = 'left';
+        ctx.fillText('0', x, y + h + 12);
+        ctx.globalAlpha = chartAlpha;
+
+        // one dot per episode
+        for (const d of dots) {
+          const age = frame - d.born, pop = age < 18 ? 1 + 1.4 * (1 - age / 18) : 1;
+          ctx.fillStyle = rgba(rcol(d.r), age < 18 ? 0.95 : 0.5);
+          ctx.beginPath(); ctx.arc(chartX(d.u), chartY(d.r), 1.7 * pop, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // mean reward per update, and the area under it
+        if (means.length) {
+          const pts = means.map((m, i) => ({ x: chartX(i + 0.5), y: chartY(m) }));
+          const path = () => {
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; const mx = (a.x + b.x) / 2; ctx.bezierCurveTo(mx, a.y, mx, b.y, b.x, b.y); }
+          };
+          const g = ctx.createLinearGradient(0, y, 0, y + h);
+          g.addColorStop(0, rgba(GOOD, 0.2)); g.addColorStop(1, rgba(BAD, 0.0));
+          ctx.beginPath(); path(); ctx.lineTo(pts[pts.length - 1].x, y + h); ctx.lineTo(pts[0].x, y + h); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+          const lg = ctx.createLinearGradient(0, y + h, 0, y);
+          lg.addColorStop(0, rgba(BAD, 1)); lg.addColorStop(0.5, rgba(MID, 1)); lg.addColorStop(1, rgba(GOOD, 1));
+          ctx.beginPath(); path(); ctx.strokeStyle = lg; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.stroke();
+          // where this run started, so the climb has something to be measured against
+          if (pts.length > 2) {
+            ctx.setLineDash([2, 3]); ctx.strokeStyle = rgba(BAD, 0.55); ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(x + w, pts[0].y); ctx.stroke(); ctx.setLineDash([]);
+            ctx.font = `8.5px ${MONO}`; ctx.textAlign = 'right'; ctx.fillStyle = rgba(BAD, 0.85);
+            ctx.fillText('start ' + means[0].toFixed(2), x + w, pts[0].y + 9);
+          }
+          const hp = pts[pts.length - 1], m = means[means.length - 1];
+          ctx.fillStyle = rgba(rcol(m), 0.25); ctx.beginPath(); ctx.arc(hp.x, hp.y, 7 + 3 * polFlash, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = rgba(rcol(m), 1); ctx.beginPath(); ctx.arc(hp.x, hp.y, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.font = `800 12px ${MONO}`; ctx.textAlign = hp.x > x + w - 44 ? 'right' : 'left'; ctx.fillStyle = TH.dark ? 'rgba(240,244,250,0.95)' : ink(0.9);
+          const lx = hp.x + (ctx.textAlign === 'right' ? -9 : 9);
+          ctx.fillText(m.toFixed(2), lx, hp.y - 12);
+          ctx.font = `8.5px ${MONO}`; ctx.fillStyle = TH.muted;
+          ctx.fillText('mean reward', lx, hp.y - 25);
+        }
+        ctx.restore();
+      };
+
+      // ─── Interaction ─────────────────────────────────────────────────────────
+      const showTip = (html, x, y) => {
+        tip.innerHTML = html; tip.style.opacity = '1';
+        let tx = x + 14, ty = y + 16;
+        if (tx + 260 > W) tx = x - 270;
+        if (ty + 130 > H) ty = Math.max(4, y - 130);
+        tip.style.transform = `translate(${Math.round(tx)}px,${Math.round(ty)}px)`;
+      };
+      canvas.addEventListener('mousemove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        mouse = { x, y };
+        hover = null;
+        for (const t of tiles) { const c = t.win; if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) { hover = { tile: t }; break; } }
+        if (!hover) for (const t of tiles) { const c = slotGeom(t).row; if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) { hover = { tile: t }; break; } }
+        if (hover) {
+          const t = hover.tile, app = APPS[t.ai];
+          const os = { mac: 'macOS', win: 'Windows', linux: 'Linux', android: 'Android', ios: 'iOS' }[app.os];
+          const done = t.phase === 'grade' || t.phase === 'out';
+          const hist = t.history.slice(-3).map((s) => `<code>${s.replace(/</g, '&lt;')}</code>`).join('<br>');
+          showTip(`<div style="font-weight:800"><span class="sw" style="background:${rgba(app.hue, 1)}"></span>${app.name} <span class="mut">· ${os}</span></div>` +
+            `<div class="mut">Task</div><div>${t.task}</div>` +
+            `<div class="rule"><strong>Step</strong> ${Math.min(t.si + (done ? 0 : 1), t.steps.length)} / ${t.steps.length}` + (done && t.badge ? ` · <strong style="color:${rgba(t.badge.ok ? GOOD : BAD, 1)}">reward ${t.badge.r.toFixed(2)}</strong>` : '') + `</div>` +
+            (hist ? `<div class="rule">${hist}</div>` : ''), x, y);
+          return;
+        }
+        if (x >= pol.x && x <= pol.x + pol.w && y >= pol.y && y <= pol.y + pol.h) {
+          hover = { pol: 1 };
+          showTip(`<div style="font-weight:800">One policy, every machine</div><div class="mut">A vision-language model. Each row is one machine: the screenshot it just sent, and the action decoded for it. All ${tiles.length} go through in one batch.</div><div class="rule"><strong>Weights</strong> θ${applied} · updated every ${K()} episodes</div>`, x, y);
+          return;
+        }
+        if (x >= chart.x - 20 && x <= chart.x + chart.w && y >= chart.y - 10 && y <= chart.y + chart.h + 16) {
+          hover = { chart: 1 };
+          const m = means.length ? means[means.length - 1] : 0;
+          showTip(`<div style="font-weight:800">Episode reward</div><div class="mut">One dot per finished episode, graded on the final screen. The line is the mean per policy update.</div><div class="rule"><strong>Mean reward</strong> ${m.toFixed(2)} · <strong>episodes</strong> ${episodes}</div>`, x, y);
+          return;
+        }
+        tip.style.opacity = '0';
+      });
+      canvas.addEventListener('mouseleave', () => { hover = null; mouse = null; tip.style.opacity = '0'; });
+
+      // ─── Run ─────────────────────────────────────────────────────────────────
+      const PREFILL = 4400;
+      const relayout = () => { layout(); draw(); if (drawn) tiles.forEach(snap); };
+      layout();
+      // Run in, so the fleet is mid-episode and the curve is already climbing on first paint.
+      // Warm up to a fixed point in training, however many machines fit on this screen.
+      for (let i = 0; i < PREFILL || (applied < 11 && i < 30000); i++) update();
+      draw(); drawn = true;
+      tiles.forEach(snap);
+      draw();
+
+      if (!reduceMotion) {
+        let visible = true, last = performance.now(), acc = 0, tick = 0;
+        if ('IntersectionObserver' in window) new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(container);
+        const loop = (now) => {
+          if (tick++ % 15 === 0) {
+            const h = Math.round(container.getBoundingClientRect().height);
+            if (h > 0 && Math.abs(h - lastBoxH) > 2) relayout();
+          }
+          // Fixed 60 Hz steps, so a 120 Hz screen does not run the fleet at double speed.
+          acc += Math.min(100, now - last); last = now;
+          if (visible && !document.hidden) {
+            let n = 0;
+            while (acc >= 1000 / 60 && n < 4) { update(); acc -= 1000 / 60; n++; }
+            if (n) draw();
+          } else acc = 0;
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+      let rt;
+      const onResize = () => { clearTimeout(rt); rt = setTimeout(relayout, 120); };
+      if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(container); else window.addEventListener('resize', onResize);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap); else bootstrap();
+  })();
+</script>
