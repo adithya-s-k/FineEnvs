@@ -129,6 +129,7 @@ def test_eval_summary_writes_none_rewards_as_ungraded(tmp_path, monkeypatch):
     assert payload["summary"] == {
         "model": eval_pass1.MODEL,
         "split": eval_pass1.SPLIT,
+        "schema_preview": False,
         "n": 2,
         "ungraded": 1,
         "pass@1": 0.5,

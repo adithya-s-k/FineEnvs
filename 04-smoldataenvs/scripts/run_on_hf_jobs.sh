@@ -36,7 +36,8 @@ case "$MODE" in
     TIMEOUT="${TIMEOUT:-2h}"
     # for eval, the positional argument IS the model under test
     ENVS=(
-      -e "MODEL=$TARGET" -e "SPLIT=${SPLIT:-eval}" -e "NUM_TASKS=${NUM_TASKS:-0}"
+      -e "MODEL=$TARGET" -e "SPLIT=${SPLIT:-eval_verified}" -e "NUM_TASKS=${NUM_TASKS:-0}"
+      -e "SCHEMA_PREVIEW=${SCHEMA_PREVIEW:-0}"
       -e "ROLLOUT_URL=$RAW/rollout.py" -e "TRACKIO_SPACE=$TRACKIO_SPACE"
     )
     ;;
@@ -60,7 +61,7 @@ case "$MODE" in
       -e "MODEL=$MODEL" -e "HUB_MODEL_ID=$TARGET" -e "TRACKIO_SPACE_ID=$TRACKIO_SPACE"
       -e "ROLLOUT_URL=$RAW/rollout.py"
       -e "NUM_TASKS=${NUM_TASKS:-256}" -e "MAX_STEPS=${MAX_STEPS:-200}"
-      -e "NUM_GENERATIONS=${NUM_GENERATIONS:-8}"
+      -e "NUM_GENERATIONS=${NUM_GENERATIONS:-8}" -e "SCHEMA_PREVIEW=${SCHEMA_PREVIEW:-0}"
     )
     ;;
   *)

@@ -47,6 +47,8 @@ So a zero from a task is a statement about your model, not about the task.
 | train | 5,000 | 1,433 | 2,845 | 722 |
 | test | 250 | 33 | 118 | 99 |
 | eval | 144 | 16 | 74 | 54 |
+| test_verified | 85 | 16 | 51 | 18 |
+| eval_verified | 61 | 9 | 35 | 17 |
 
 Drawn from 471 Kaggle datasets. Answer types run numeric (2,906), short label (1,409), list (367),
 free-form (152), yes/no (127) and csv-list (39). The match mode is per task, and so are the numeric
@@ -55,6 +57,11 @@ tolerances.
 **The held-out splits are deliberately harder than train.** Train is 29% easy and 14% hard; test and
 eval are 11–13% easy and 38–40% hard. Worth knowing before reading any eval number from this dataset,
 including ours.
+
+The `_verified` splits are the held-out tasks that passed a review: plain CSV, TSV or JSON files, a
+gold answer a second solver reproduced, one reading of the question. The rows are unchanged, only
+the selection is new; the [dataset card](https://huggingface.co/datasets/FineEnvs/SmolDataEnvs)
+has the details. `eval_pass1.py` scores `eval_verified` by default.
 
 ## Five repos, three ways in
 
@@ -92,7 +99,7 @@ prompt → model writes a Python program → a sandbox runs it against the real 
 scripts/rollout.py        the environment: prompt in, reward out
 scripts/train_sft.py      imitate the verified trajectories
 scripts/train_grpo.py     RL against the grader
-scripts/eval_pass1.py     score any model on the held-out split
+scripts/eval_pass1.py     score any model on the held-out split (eval_verified by default)
 ```
 
 You can watch the whole thing happen without a GPU, on the live sandbox:
@@ -119,6 +126,12 @@ MODEL=you/smoldataenvs-sft-2b ./scripts/run_on_hf_jobs.sh grpo you/smoldataenvs-
 ./scripts/run_on_hf_jobs.sh eval you/smoldataenvs-grpo-2b
 ```
 
+**Step 2 is a warm start on the domain, not on the format.** `SmolDataEnvs-sft` is multi-turn
+trajectories of an agent calling a `bash` tool and reading the output. `train_grpo.py` and
+`eval_pass1.py` are one turn and one Python program, with no tool. So the SFT model has seen the
+data and the answers but not the exact shape the reward checks. Run the step 1 eval on the SFT
+model as well, and if it scores below the base model, start GRPO from the base model instead.
+
 Everything runs on Hugging Face Jobs with the `huggingface/trl` image. Generation during
 GRPO is colocated in the training process, so there is no inference server to stand up
 alongside it. The rollout sandboxes are Jobs too, which is why the training job needs your
@@ -132,6 +145,12 @@ a run that does not push is a run you cannot keep.
 - **One sandbox per process, not per rollout.** A sandbox starts in 6–10s, which would be the
   entire per-rollout budget. `rollout.py` starts one and swaps the contents of `/home/user/input`
   per task; GRPO asks for N attempts at the same task in a row, so the data pull happens once.
+- **One turn means writing code against tables the model has not seen.** Whatever the program
+  prints before the answer never reaches the model, so column names and value formats are guesses.
+  `SCHEMA_PREVIEW=1` stages each task's data once before generation and puts every CSV and TSV's
+  columns, pandas dtypes and first three rows in the prompt. It is off by default so numbers stay
+  comparable with runs made without it. Set it for training and eval alike; the eval summary
+  records which one you ran.
 - **A crashing program is not an error.** It is a reward of zero and a gradient. The runner returns
   tracebacks as text rather than raising.
 - **Everything runs non-thinking.** Qwen3.5 opens with a `<think>` block by default; a single
@@ -157,7 +176,10 @@ Two things worth knowing before you read any result of your own:
 
 - **Use the whole split.** A subset large enough to be quick is not large enough to
   separate 4% from 6%. On 144 tasks the confidence interval is still wide; on 24 it
-  is wider than any effect a short run will produce.
+  is wider than any effect a short run will produce. The default `eval_verified` has
+  61; for more tasks with clean labels, `SPLIT=test_verified` has 85. `SPLIT=eval`
+  scores all 144, including the ones that failed review, which is what this script
+  used to default to.
 - **Train on a mix of tiers.** `DIFFICULTY=easy` makes rewards dense, which is useful
   for getting the loop moving, but a model trained only on easy tasks is a model that
   is good at easy tasks. `DIFFICULTY=easy,medium` or no filter at all is what you

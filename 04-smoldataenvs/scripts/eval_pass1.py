@@ -13,9 +13,10 @@
 # ///
 """Score any model on the SmolDataEnvs held-out split. Same environment as training.
 
-    uv run eval_pass1.py                       # 144 eval tasks, Qwen3.5-2B
+    uv run eval_pass1.py                       # 61 reviewed eval tasks, Qwen3.5-2B
     MODEL=you/smoldataenvs-grpo-2b uv run eval_pass1.py
-    SPLIT=test NUM_TASKS=250 uv run eval_pass1.py      # the benchmark split
+    SPLIT=test_verified uv run eval_pass1.py   # 85 reviewed test tasks
+    SPLIT=eval uv run eval_pass1.py            # all 144, the old default
     uv run eval_pass1.py --dry-run             # no GPU: prompts + grading only
 
 Run it once before training and once after; the difference is the result. Nothing
@@ -41,18 +42,24 @@ if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.getcwd())
 
-from rollout import SandboxRunner, build_prompt, rollout  # noqa: E402
+from rollout import (  # noqa: E402
+    SCHEMA_PREVIEW, SandboxRunner, build_prompt, preview_key, rollout, table_previews,
+)
 
 MODEL = os.environ.get("MODEL", "Qwen/Qwen3.5-2B")
 DATASET = os.environ.get("DATASET", "FineEnvs/SmolDataEnvs")
-SPLIT = os.environ.get("SPLIT", "eval")
+# eval_verified is the 61 eval tasks that passed review: plain CSV/TSV/JSON files,
+# a gold answer a second solver reproduced, one reading of the question, no file
+# copied from train. Of the other 83, 43 were never reviewed and the rest failed,
+# and a wrong gold answer is noise in every pass@1. SPLIT=eval for the full 144.
+SPLIT = os.environ.get("SPLIT", "eval_verified")
 NUM_TASKS = int(os.environ.get("NUM_TASKS", 0))  # 0 = the whole split
 MAX_NEW_TOKENS = int(os.environ.get("MAX_NEW_TOKENS", 1024))
 BATCH = int(os.environ.get("BATCH", 8))
 OUT = os.environ.get("OUT", "eval_results.json")
 
 
-def generate(rows) -> list[str]:
+def generate(rows, previews: dict) -> list[str]:
     """Greedy, one sample per task: that is what pass@1 means."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -68,7 +75,7 @@ def generate(rows) -> list[str]:
         chunk = rows[i : i + BATCH]
         texts = [
             tok.apply_chat_template(
-                build_prompt(r),
+                build_prompt(r, previews.get(preview_key(r), "")),
                 tokenize=False,
                 add_generation_prompt=True,
                 # non-thinking, to match how the model is trained
@@ -96,14 +103,18 @@ def main() -> None:
 
     if dry:
         rows = rows[: int(os.environ.get("DRY_RUN_TASKS", 2))]
-        completions = [f"```python\nprint({r['answer']!r})\n```" for r in rows]
-    else:
-        completions = generate(rows)
 
     runner = SandboxRunner()
     by_tier: dict[str, list[float]] = defaultdict(list)
     records = []
     try:
+        # before generation, and from the same function GRPO uses, so the model
+        # is measured on the prompt it was trained on
+        previews = table_previews(runner, rows) if SCHEMA_PREVIEW else {}
+        if dry:
+            completions = [f"```python\nprint({r['answer']!r})\n```" for r in rows]
+        else:
+            completions = generate(rows, previews)
         for row, completion in zip(rows, completions):
             res = rollout(runner, row, completion)
             if res["reward"] is not None:  # None: the sandbox died; not a wrong answer
@@ -129,6 +140,7 @@ def main() -> None:
     summary = {
         "model": MODEL,
         "split": SPLIT,
+        "schema_preview": SCHEMA_PREVIEW,
         "n": len(scored),
         "ungraded": len(records) - len(scored),
         "pass@1": round(overall, 4) if overall is not None else None,
