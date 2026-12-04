@@ -60,7 +60,9 @@ if not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.getcwd())
 
-from rollout import SandboxRunner, build_prompt, rollout  # noqa: E402
+from rollout import (  # noqa: E402
+    SCHEMA_PREVIEW, SandboxRunner, build_prompt, preview_key, rollout, table_previews,
+)
 
 # ── configuration ────────────────────────────────────────────────────────────
 MODEL = os.environ.get("MODEL", "Qwen/Qwen3.5-2B")
@@ -164,7 +166,9 @@ def main() -> None:
     # load_from_cache_file=False: datasets fingerprints the lambda, not the
     # prompt text it closes over, so editing the prompt silently reuses the old
     # mapped copy -- and a local dry run then tests a prompt that no longer exists.
-    ds = ds.map(lambda row: {"prompt": build_prompt(row)}, load_from_cache_file=False)
+    previews = table_previews(RUNNER, ds) if SCHEMA_PREVIEW else {}
+    ds = ds.map(lambda row: {"prompt": build_prompt(row, previews.get(preview_key(row), ""))},
+                load_from_cache_file=False)
     keep = {"prompt", "answer", "reward_mode", "atol", "rtol", "bucket_prefix"}
     ds = ds.remove_columns([c for c in ds.column_names if c not in keep])
     print(f"{DATASET}: {len(ds)} training tasks"

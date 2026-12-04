@@ -41,7 +41,19 @@ Write one Python program in a ```python block, then stop.
 - Keep it under 40 lines. pandas, numpy, scipy, sklearn and statsmodels are installed."""
 
 
-def build_prompt(row: dict) -> list[dict]:
+# One turn means the program is written before anything in the tables has been
+# seen: what it prints on the way to the answer never reaches the model. With
+# SCHEMA_PREVIEW=1, train_grpo.py and eval_pass1.py stage each task's data once up
+# front and put the columns, pandas dtypes and first rows in the prompt. Off by
+# default, so numbers stay comparable with runs made without it. Train and eval
+# must agree on it, like they agree on the template.
+SCHEMA_PREVIEW = os.environ.get("SCHEMA_PREVIEW", "0") == "1"
+PREVIEW_CHARS = int(os.environ.get("PREVIEW_CHARS", 3000))
+
+PREVIEW_PROMPT = "\n\nWhat pandas reads from them (column dtypes, then the first 3 rows):\n{preview}"
+
+
+def build_prompt(row: dict, preview: str = "") -> list[dict]:
     """The one prompt shape, so training and eval cannot drift apart."""
     if row["files"]:
         files = "\n".join(f"- {f}" for f in row["files"])
@@ -51,6 +63,8 @@ def build_prompt(row: dict) -> list[dict]:
             "/home/user/input; list /home/user/input first, for example with "
             "os.listdir('/home/user/input'), then read the discovered files."
         )
+    if preview:
+        files += PREVIEW_PROMPT.format(preview=preview)
     return [
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": PROMPT.format(question=row["question"], files=files)},
@@ -70,6 +84,36 @@ def extract_code(completion: str | list[dict]) -> str:
     # no fence at all: treat the whole thing as code rather than scoring a zero for
     # punctuation. If it is prose it will fail to compile, which is its own signal.
     return (completion or "").strip()
+
+
+# Runs in the sandbox next to the task's files. FILES is prepended by
+# SandboxRunner.preview: the task's own file list, or empty for everything staged.
+# Only CSV and TSV are previewed; other files are already listed by name.
+PREVIEW_CODE = r"""
+import os
+
+import pandas as pd
+
+SAMPLE_ROWS = 5000  # a file bigger than this is only read this far
+for name in FILES or sorted(os.listdir(".")):
+    ext = os.path.splitext(name)[1].lower()
+    if ext not in (".csv", ".tsv") or not os.path.isfile(name):
+        continue
+    sep = "\t" if ext == ".tsv" else ","
+    try:
+        sampled = os.path.getsize(name) > 20 * 2**20
+        df = pd.read_csv(name, sep=sep, nrows=SAMPLE_ROWS if sampled else None)
+    except Exception as exc:
+        print(f"{name}: pandas could not read it ({type(exc).__name__})\n")
+        continue
+    rows = f"first {SAMPLE_ROWS} rows read" if sampled else f"{len(df)} rows"
+    print(f"{name}: {rows}, {df.shape[1]} columns")
+    cols = list(df.columns[:40])
+    more = f", ... and {df.shape[1] - 40} more columns" if df.shape[1] > 40 else ""
+    print(", ".join(f"{c} ({df[c].dtype})" for c in cols) + more)
+    head = df[cols].head(3).astype(str).apply(lambda s: s.str.slice(0, 40))
+    print(head.to_csv(index=False, sep=sep).strip() + "\n", flush=True)
+"""
 
 
 class SandboxUnavailable(RuntimeError):
@@ -149,6 +193,22 @@ class SandboxRunner:
         )
         return (r.stdout or ""), (r.stderr or "")
 
+    def preview(self, bucket_prefix: str, files=()) -> str:
+        """Columns, dtypes and first rows of a task's tables, for the prompt.
+
+        An empty string when there is nothing to show or the sandbox could not
+        read it; the prompt then falls back to the file names alone.
+        """
+        code = f"FILES = {list(files)!r}\n{PREVIEW_CODE}"
+        try:
+            stdout, _ = self.run(bucket_prefix, code)
+        except SandboxUnavailable:
+            return ""
+        stdout = stdout.strip()
+        if len(stdout) > PREVIEW_CHARS:
+            stdout = stdout[:PREVIEW_CHARS].rstrip() + "\n... (cut)"
+        return stdout
+
     def _recycle(self) -> None:
         """Throw the sandbox away and start a fresh one on the next call."""
         try:
@@ -161,6 +221,17 @@ class SandboxRunner:
         if self._sb is not None:
             self._sb.kill()
             self._sb = None
+
+
+def preview_key(row: dict) -> tuple:
+    return row["bucket_prefix"], tuple(row["files"])
+
+
+def table_previews(runner: SandboxRunner, rows) -> dict[tuple, str]:
+    """One preview per distinct (bucket, files), sorted so each bucket is pulled once."""
+    keys = sorted({preview_key(row) for row in rows})
+    print(f"previewing {len(keys)} distinct sets of tables", flush=True)
+    return {key: runner.preview(*key) for key in keys}
 
 
 # Adapted from 04-data-agent/envs/whitebox-bash/grader.py, where 42% of partial
