@@ -72,6 +72,7 @@ class WideSecConfig(s3_train.TeamConfig):
     critical_path_weight: float = field(default=0.0, metadata={"help": "spawn swarms: penalty x critical path / pool"})
     spawn_cost_weight: float = field(default=0.0, metadata={"help": "spawn swarms: penalty x F1 x extra agents / max extra"})
     alloc_weight: float = field(default=0.0, metadata={"help": "spawn swarms: bonus x F1 x claimed x plan precision"})
+    discovery_weight: float = field(default=0.0, metadata={"help": "spawn swarms: bonus x discovery F x (0.5 + 0.5 F1)"})
     overlap_weight: float = field(default=0.0, metadata={"help": "penalty x F1 x share of filings read by 2+ agents"})
     adherence_weight: float = field(default=0.0, metadata={"help": "lead + workers: bonus x F1 x assignment followed"})
     single_sample_rows: bool = field(default=False, metadata={"help": "one agent row per micro-batch (Qwen3.5)"})
@@ -174,6 +175,13 @@ class WideSecRolloutLoop(s3_train.TeamRolloutLoop):
             # F1-scaled: a split that leads nowhere earns nothing; precision-weighted: handing out wrong companies costs
             alloc_bonus = c.alloc_weight * float(res.get("f1", 0.0)) * float(al.get("claimed", 0.0)) * float(al.get("plan_precision", 0.0))
             reward += alloc_bonus
+        discovery = 0.0
+        if sp and c.discovery_weight:  # finding the request's company list: spawn's plateau was discovery (plan
+            # coverage 0.24-0.37 on long tasks), and the F1-scaled allocation bonus paid ~0.02 for it. Half of this term
+            # does not depend on F1, so finding the list pays early in training; the other half needs the cells filled,
+            # so naming companies without researching them never beats doing the work.
+            discovery = c.discovery_weight * float(al.get("discovery_f", 0.0)) * (0.5 + 0.5 * float(res.get("f1", 0.0)))
+            reward += discovery
         turns = []
         for name, ag in agents.items():
             for tokens, mask, logprobs in ag.all_segments():  # a fold starts a new segment, hence a new row
@@ -217,7 +225,7 @@ class WideSecRolloutLoop(s3_train.TeamRolloutLoop):
             **({"spawn/spawns": float(sp.get("spawns", 0)), "spawn/max_depth": float(sp.get("max_depth", 0)),
                 "spawn/critical_path": float(sp.get("critical_path", 0)), "spawn/calls_used": float(sp.get("calls_used", 0)),
                 "spawn/empty_copies": float(sum(1 for a, pa in per_agent.items() if a != "agent1" and not pa.get("found"))),
-                "spawn/speed_term": speed, "spawn/agent_cost": agent_cost, "spawn/alloc_bonus": alloc_bonus,
+                "spawn/speed_term": speed, "spawn/agent_cost": agent_cost, "spawn/alloc_bonus": alloc_bonus, "spawn/discovery_term": discovery,
                 **{f"alloc/{k}": float(v) for k, v in al.items() if isinstance(v, (int, float))},
                 "spawn/agents": float(sp.get("agents", 1))} if sp else {}),
             "team/loo_min": float(min([pa.get("loo", 0.0) for pa in per_agent.values()] or [0.0])),
@@ -430,6 +438,7 @@ def main() -> None:
     ap.add_argument("--critical-path-weight", type=float, default=0.0, help="spawn swarms: speed penalty weight")
     ap.add_argument("--spawn-cost-weight", type=float, default=0.0, help="spawn swarms: cost per extra agent weight")
     ap.add_argument("--alloc-weight", type=float, default=0.0, help="spawn swarms: allocation bonus weight")
+    ap.add_argument("--discovery-weight", type=float, default=0.0, help="spawn swarms: company-discovery bonus weight")
     ap.add_argument("--overlap-weight", type=float, default=0.0, help="duplicate-reading penalty weight")
     ap.add_argument("--adherence-weight", type=float, default=0.0, help="lead + workers: followed-assignment bonus")
     ap.add_argument("--max-agents-per-team", type=int, default=0,
@@ -491,7 +500,7 @@ def main() -> None:
         max_grad_norm=1.0, epsilon=a.epsilon, epsilon_high=a.epsilon_high, team_prompt=a.prompt,
         collab_weight=a.collab_weight, team_design=a.design, loo_weight=a.loo_weight,
         critical_path_weight=a.critical_path_weight, spawn_cost_weight=a.spawn_cost_weight,
-        alloc_weight=a.alloc_weight,
+        alloc_weight=a.alloc_weight, discovery_weight=a.discovery_weight,
         overlap_weight=a.overlap_weight,
         adherence_weight=a.adherence_weight,
         vllm_importance_sampling_clip_min=0.2, vllm_importance_sampling_clip_max=5.0, score_centering=False,

@@ -367,7 +367,18 @@ class Episode:
             if pc.get("ok"):
                 ok_by_agent[pc.get("agent")] = ok_by_agent.get(pc.get("agent"), 0) + 1
         n = len(self.spawns)
+        # discovery (team level, for the `discovery_weight` reward): which of the request's companies the team found,
+        # handed out or wrote a row for, against companies it named that are not in the request. Its F-score rewards
+        # finding the right company list without rewarding padding it.
+        found = hit | {pc.get("cik") for pc in per_cell if pc.get("cik") in gold}
+        wrong = {("cik", k) for k in handed if k not in gold} | \
+                {("row", pc.get("row")) for pc in per_cell if pc.get("reason") == "not_a_gold_row"}
+        d_rec = len(found) / len(gold) if gold else 0.0
+        d_prec = len(found) / (len(found) + len(wrong)) if found or wrong else 0.0
+        discovery_f = 2 * d_prec * d_rec / (d_prec + d_rec) if d_prec + d_rec else 0.0
         return {"gold_companies": len(gold), "copies": n,
+                "discovery_recall": round(d_rec, 4), "discovery_precision": round(d_prec, 4),
+                "discovery_f": round(discovery_f, 4),
                 "plan_coverage": round(len(hit) / len(gold), 4) if gold else 0.0,
                 "claimed": round(len(claimed) / len(gold), 4) if gold else 0.0,
                 "plan_precision": round(len(hit) / len(handed), 4) if handed else 0.0,

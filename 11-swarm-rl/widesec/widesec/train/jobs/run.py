@@ -193,6 +193,7 @@ def main() -> None:
     ap.add_argument("--critical-path-weight", type=float, default=0.0)
     ap.add_argument("--spawn-cost-weight", type=float, default=0.0)
     ap.add_argument("--alloc-weight", type=float, default=0.0)
+    ap.add_argument("--discovery-weight", type=float, default=0.0)
     ap.add_argument("--overlap-weight", type=float, default=0.0)
     ap.add_argument("--adherence-weight", type=float, default=0.0)
     ap.add_argument("--trainer-gpus", type=int, default=1, help="data-parallel trainer processes (on the GPUs after vLLM's)")
@@ -397,7 +398,7 @@ def main() -> None:
                  "--epsilon-high", str(a.epsilon_high), "--max-staleness", str(a.max_staleness),
                  *(["--design", a.design] if a.design else []), "--loo-weight", str(a.loo_weight),
                  "--critical-path-weight", str(a.critical_path_weight),
-                 "--spawn-cost-weight", str(a.spawn_cost_weight), "--alloc-weight", str(a.alloc_weight), "--overlap-weight", str(a.overlap_weight),
+                 "--spawn-cost-weight", str(a.spawn_cost_weight), "--alloc-weight", str(a.alloc_weight), "--discovery-weight", str(a.discovery_weight), "--overlap-weight", str(a.overlap_weight),
                  "--adherence-weight", str(a.adherence_weight), "--fold-at", str(a.fold_at),
                  "--row-slots", str(a.row_slots), "--dp-size", str(a.vllm_gpus), "--stop-file", str(stop_file),
                  "--group-size", str(a.group_size)]
