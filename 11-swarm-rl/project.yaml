@@ -1,0 +1,14 @@
+# Project manifest. `tools/build_index.py` renders the root README table from it.
+name: swarm-rl
+title: "Swarm RL"
+tagline: "Train teams of LLM agents with one shared reward on Hugging Face infrastructure, starting with a reproduction of s³."
+order: 11
+status: wip   # planning; no runs yet
+
+authors:
+  - name: Adithya S Kolavi
+    github: adithya-s-k
+    affiliation: Hugging Face
+
+hub:
+  org: FineEnvs

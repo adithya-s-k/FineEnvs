@@ -1,0 +1,11 @@
+# The stack 08-math-environments/fineproof validated on HF Jobs H200s; TRL is pinned by jobs/install.sh.
+vllm==0.25.1
+datasets
+accelerate
+kernels>=0.17,<0.18
+trackio==0.45.0
+huggingface_hub>=1.29.0
+aiohttp
+httpx
+numpy>=2.2,<2.4
+pytest
