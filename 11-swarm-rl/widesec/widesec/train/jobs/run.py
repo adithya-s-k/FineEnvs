@@ -416,6 +416,32 @@ def main() -> None:
             except httpx.HTTPError:
                 return True
 
+        def free_vllm_gpus(timeout: float = 300) -> None:
+            """A hung engine worker ignores SIGTERM and keeps its GPU memory, so a restarted vLLM failed with "Free
+            memory on device cuda:1 (4.15/139.8 GiB)" (2026-12-08). Kill the old server and workers hard, then any
+            process still on vLLM's GPUs, and wait until their memory is actually free."""
+            for sig in ("-TERM", "-KILL"):
+                for pat in ("vllm serve", "VLLM::"):  # the API server and its engine-core/worker children
+                    subprocess.run(["pkill", sig, "-f", pat], check=False)
+                time.sleep(10)
+            gpus = ",".join(str(i) for i in range(a.vllm_gpus))
+            t0 = time.time()
+            while time.time() - t0 < timeout:
+                q = subprocess.run(["nvidia-smi", "-i", gpus, "--query-compute-apps=pid", "--format=csv,noheader"],
+                                   capture_output=True, text=True).stdout.split()
+                for pid in {int(x) for x in q if x.strip().isdigit()} - {os.getpid()}:
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                used = subprocess.run(["nvidia-smi", "-i", gpus, "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                                      capture_output=True, text=True).stdout.split()
+                if used and all(int(u) < 4096 for u in used if u.isdigit()):
+                    log(f"vLLM GPUs free after {time.time() - t0:.0f} s (MiB used: {' '.join(used)})")
+                    return
+                time.sleep(10)
+            log(f"vLLM GPUs still busy after {timeout:.0f} s; starting vLLM anyway")
+
         def latest_ckpt(after: int) -> tuple[int, Path] | None:
             best = None
             for c in (out / "train").glob("checkpoint-*"):
@@ -466,9 +492,7 @@ def main() -> None:
                 vllm.wait(timeout=120)
             except subprocess.TimeoutExpired:
                 vllm.kill()
-            for pat in ("vllm serve", "VLLM::"):  # the API server and its engine-core children (not "vllm": our own args)
-                subprocess.run(["pkill", "-f", pat], check=False)
-            time.sleep(20)
+            free_vllm_gpus()
             if ck:
                 offset, dst = ck[0], LOCAL / f"init-r{restarts}"
                 shutil.copytree(ck[1], dst, ignore=shutil.ignore_patterns("optimizer.pt", "rng_state*", "scheduler.pt"),
