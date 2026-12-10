@@ -141,6 +141,8 @@ SCORE_KEYS = ("task_id", "tier", "bench", "model", "setup", "design", "prompt", 
 def scores_only(r: dict) -> dict:
     out = {k: r[k] for k in SCORE_KEYS if k in r}
     out.update({k: v for k, v in r.items() if k.startswith("m_")})
+    if r.get("dlat"):
+        out["dlat"] = r["dlat"]  # derived latency: timings and token counts only
     out["agents"] = [{k: a.get(k) for k in ("name", "turns", "end", "folds")} for a in r.get("agents") or []]
     if r.get("spawn"):
         out["spawn"] = {k: v for k, v in r["spawn"].items() if k != "tree"}

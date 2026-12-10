@@ -116,3 +116,47 @@ def test_spawn_allocation_metrics(lib):
     assert al["plan_coverage"] == 0.5 and al["plan_precision"] == 0.5  # one of two request companies; one of two right
     assert al["delivered"] == 1.0 and al["empty_copies"] == 0 and al["calls_per_company"] == 5.0
     assert al["claimed"] == 0.5 and al["covered"] == 0.5
+
+
+def test_spawn_own_cap_makes_the_root_hand_out_calls(lib, monkeypatch):
+    """With an own-call cap, agent1 cannot spend the whole pool itself: research past the cap is refused, but spawn,
+    the board and writing still work, and a copy gets its own cap."""
+    import widesec.env as E
+
+    monkeypatch.setattr(E, "SPAWN_OWN_CAP", 2)
+    ep = Episode(TASKS[0], lib, ["agent1"], spawn_pool=30)
+    for _ in range(2):
+        assert not ep.call("agent1", "company_search", {"state": "MA"}).startswith("Not run")
+    out = ep.call("agent1", "company_search", {"state": "MA"})
+    assert out.startswith("Not run: you have used your own 2 research calls")
+    assert ep.used["agent1"] == 3  # the refused call still costs a call
+    assert "Started agent2" in ep.call("agent1", "spawn", {"brief": "b", "companies": ["AAA"], "calls": 10})
+    assert not ep.call("agent2", "company_search", {"state": "MA"}).startswith("Not run")
+    assert ep.call("agent1", "post", {"message": "hi"}) == "Posted."
+
+
+def test_dropped_agents_cells_are_not_graded(lib):
+    """Strict submit: a dropped agent's cells leave the graded table, a teammate's value it overwrote comes back, and
+    leave-one-out credit is computed on the table without it."""
+    import copy
+    task = copy.deepcopy(next(t for t in TASKS if t["id"] == "fx-medium"))
+    ep = Episode(task, lib, ["agent1", "agent2"])
+    ep.seen.add("a-1")
+    ep.set_cell("agent1", "AAA", "revenue", "120,500,000", "a-1")
+    ep.set_cell("agent2", "AAA", "rd", "20,100,000", "a-1")
+    ep.set_cell("agent2", "AAA", "revenue", "1", "a-1")  # agent2 overwrites agent1's correct revenue
+    f1_all = ep.grade().f1
+    ep.dropped.add("agent2")
+    g = ep.grade()
+    assert g.predicted == 1 and g.correct == 1 and g.f1 != f1_all  # only agent1's restored revenue is graded
+    assert ep.leave_one_out(g.f1)["agent2"] == 0.0
+
+
+def test_single_answer_tasks_have_one_graded_cell():
+    import copy
+    from widesec.build.single import singles
+    named = [{**copy.deepcopy(t), "spec": {"type": "named"}} for t in TASKS]  # the fixture's tasks, as named tasks
+    out = singles(named, 50, 0)
+    assert out and all(len(t["rows"]) == 1 and len(t["columns"]) == 1 and len(t["rows"][0]["cells"]) == 1 for t in out)
+    assert all(t["tier"] == "single" and "submit" in t["request"] for t in out)
+    assert len({(t["rows"][0]["cik"], t["columns"][0]) for t in out}) == len(out)

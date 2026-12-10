@@ -8,6 +8,7 @@ like the pages a person would read; none of them returns an XBRL value, the gold
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 import threading
@@ -235,6 +236,15 @@ def _same_value(a: str, b: str) -> bool:
 SPAWN_MAX_AGENTS = 8  # a spawn swarm's size cap, its depth cap below agent1, and the fewest calls a copy can get
 SPAWN_MAX_DEPTH = 2
 SPAWN_MIN_CALLS = 5
+# A spawn swarm agent's own research calls (0: no cap). With a cap, agent1 can use the rest of the pool only by
+# handing it to copies, so a policy that would rather work alone has to split the work.
+SPAWN_OWN_CAP = int(os.environ.get("WIDESEC_SPAWN_OWN_CAP", "0") or 0)
+# Strict submit (training only): once an agent's research calls are used up, only submit runs, and the cells of an agent
+# that ends without calling submit itself are not graded. Removes the safety net (write after the budget, automatic
+# submit with the table kept) that let agents search to the last call; on single-answer benchmarks that habit leaves
+# questions unanswered.
+STRICT_SUBMIT = os.environ.get("WIDESEC_STRICT_SUBMIT", "") not in ("", "0")
+OWN_CAPPED = ("company_search", "list_filings", "full_text_search", "open_filing", "read_chunk", "find_in_filing", "read_table")
 
 
 @dataclass
@@ -256,6 +266,7 @@ class Episode:
     workers: tuple = ()  # agents whose found cells count for the collaboration balance (default: every agent)
     spawn_pool: int = 0  # > 0: a spawn swarm; agent1 starts with this many research calls and may hand them out
     closed: bool = False  # set when the table is graded: later writes are refused
+    dropped: set = field(default_factory=set)  # strict submit: agents that ended without submitting; their cells go
 
     def __post_init__(self):
         self.agents = list(self.agents)
@@ -266,6 +277,7 @@ class Episode:
         # the research-call ledger of a spawn swarm: allotted calls, calls used, depth, assigned companies, spawn tree
         self.budget: dict[str, int] = {self.agents[0]: self.spawn_pool} if self.spawn_pool else {}
         self.used: dict[str, int] = {a: 0 for a in self.agents}
+        self.own: dict[str, int] = {}  # each agent's own research tool calls (see SPAWN_OWN_CAP)
         self.depth: dict[str, int] = {self.agents[0]: 0} if self.spawn_pool else {}
         self.assigned: dict[str, set] = {}
         self.spawns: list[dict] = []  # {parent, child, companies, calls, brief, parent_used}
@@ -546,6 +558,16 @@ class Episode:
     # ---- dispatch ----
     def call(self, agent: str, name: str, args: dict) -> str:
         """Run one tool for `agent`. Unknown tools and bad arguments return an error text and count as malformed."""
+        if (self.spawn_pool and SPAWN_OWN_CAP and name in OWN_CAPPED
+                and self.own.get(agent, 0) >= SPAWN_OWN_CAP):
+            left = self.budget.get(agent, 0) - self.used.get(agent, 0) - 1
+            out = (f"Not run: you have used your own {SPAWN_OWN_CAP} research calls. Hand your remaining calls ({left}) "
+                   f"to copies with spawn, or write your cells and submit.")
+            self.used[agent] = self.used.get(agent, 0) + 1
+            self.log.append({"agent": agent, "tool": name, "args": args, "out_chars": len(out), "capped": True})
+            return out
+        if name in OWN_CAPPED:
+            self.own[agent] = self.own.get(agent, 0) + 1
         try:
             if name == "company_search":
                 out = self.lib.company_search(args.get("query", ""), args.get("state", ""), args.get("industry_code", ""), args.get("page", 1))
@@ -605,7 +627,26 @@ class Episode:
         return out
 
     def grade(self) -> Grade:
-        return grade(self.task, self.rows, self.seen, self.lib.chunk_lookup)
+        rows = self.rows_without(self.dropped) if self.dropped else self.rows
+        return grade(self.task, rows, self.seen, self.lib.chunk_lookup)
+
+    def rows_without(self, gone) -> list[Row]:
+        """The table as it would stand had the agents in `gone` never written: their cells go, and a teammate's value
+        one of them overwrote or cleared comes back (the write history is replayed without them)."""
+        gone = set(gone)
+        rows = []
+        for r in self.rows:
+            hist = self.history.get(id(r), {})
+            cells = {}
+            for c in set(r.cells) | set(hist):
+                if c in hist:
+                    kept = [x for who, x in hist[c] if who not in gone]
+                    if kept and kept[-1] is not None:
+                        cells[c] = kept[-1]
+                elif r.cells[c].agent not in gone:
+                    cells[c] = r.cells[c]
+            rows.append(Row(r.label, r.cik, cells))
+        return rows
 
     def leave_one_out(self, f1: float) -> dict[str, float]:
         """Each agent's marginal contribution: team F1 minus the F1 of the table as it would stand had the agent never
@@ -615,18 +656,7 @@ class Episode:
         teammate's value unchanged keeps the teammate as author (`set_cell`), so copying earns nothing."""
         out = {}
         for a in self.agents:
-            rows = []
-            for r in self.rows:
-                hist = self.history.get(id(r), {})
-                cells = {}
-                for c in set(r.cells) | set(hist):
-                    if c in hist:
-                        kept = [x for who, x in hist[c] if who != a]
-                        if kept and kept[-1] is not None:
-                            cells[c] = kept[-1]
-                    elif r.cells[c].agent != a:
-                        cells[c] = r.cells[c]
-                rows.append(Row(r.label, r.cik, cells))
+            rows = self.rows_without({a} | self.dropped)
             out[a] = round(f1 - grade(self.task, rows, self.seen, self.lib.chunk_lookup).f1, 4)
         return out
 

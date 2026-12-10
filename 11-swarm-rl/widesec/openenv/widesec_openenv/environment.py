@@ -29,10 +29,10 @@ from openenv.core.env_server.mcp_types import CallToolObservation
 from openenv.core.env_server.types import EnvironmentMetadata, Observation, State
 
 from widesec.agents import (DESIGNS, clone_prompt, role_sets, FREE_TOOLS, NOT_RUN, NOT_RUN_WRITES, NOTE_3_LEFT, NOTE_USED_UP, WRITE_LIMIT,
-                            Design, system_prompt, user_prompt)
+                            STRICT_3_LEFT, STRICT_ENDED, STRICT_USED_UP, Design, system_prompt, user_prompt)
 
 REFUSED_LIMIT = 8  # calls refused after the research budget is used before the agent is submitted for it
-from widesec.env import Episode, Library, tool_schemas
+from widesec.env import STRICT_SUBMIT, Episode, Library, tool_schemas
 
 ENV_NAME = "widesec"
 DB = os.getenv("WIDESEC_DB", "/data/index/widesec.sqlite")
@@ -107,6 +107,7 @@ class Team:
                                "recall": g.recall, "table_success": g.table_success, "malformed": malformed,
                                "correct": g.correct, "predicted": g.predicted, "gold": g.gold,
                                "submitted": sorted(self.episode.submitted), "timed_out": not self.all_submitted.is_set(),
+                               "dropped": sorted(self.episode.dropped),
                                "per_agent": per_agent, "balance": contrib["balance"], "overlap": contrib["overlap"],
                                "adherence": contrib["adherence"]}
                 if self.episode.spawn_pool:
@@ -190,6 +191,8 @@ class WideSecEnvironment(MCPEnvironment):
         ep = self.team.episode
         if ep.spawn_pool:  # a spawn swarm: the agent's share of the pool, which shrinks when it spawns
             self._state.max_tool_calls = ep.budget.get(self._state.agent, 0)
+        if STRICT_SUBMIT and self._state.tool_calls >= self._state.max_tool_calls and name != "submit":
+            return self._end_ungraded()
         if (not free and self._state.tool_calls >= self._state.max_tool_calls) or (free and self._writes >= WRITE_LIMIT):
             self._refused += 1
             if self._refused > REFUSED_LIMIT:
@@ -209,10 +212,18 @@ class WideSecEnvironment(MCPEnvironment):
             out += f"\n[board: {n} new message(s); read_board to see them]"
         left = self._state.max_tool_calls - self._state.tool_calls
         if not free and left == 3:
-            out += NOTE_3_LEFT
+            out += STRICT_3_LEFT if STRICT_SUBMIT else NOTE_3_LEFT
         elif not free and left == 0:
-            out += NOTE_USED_UP
+            out += STRICT_USED_UP if STRICT_SUBMIT else NOTE_USED_UP
         return out
+
+    def _end_ungraded(self) -> str:
+        """Strict submit: the agent made a call other than submit after its research budget: it is done, its cells are
+        not graded, and it joins the barrier so teammates are not kept waiting."""
+        with self.team.lock:
+            self.team.episode.dropped.add(self._state.agent)
+        self._submit()
+        return STRICT_ENDED
 
     def _submit(self) -> str:
         team = self.team

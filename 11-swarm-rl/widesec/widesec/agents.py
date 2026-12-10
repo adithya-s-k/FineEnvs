@@ -94,6 +94,8 @@ SPAWN_SIZE = """Plan the split from the request before you look for any value:
 3. Choose the team from that: one agent fills about 10 cells before its context is full. Give each copy a group of companies it can finish, calls to match its cells, and a brief naming the values and where they are reported. Keep a group for yourself. A copy the request does not need only adds waiting; a request too big for one agent needs copies from the start.
 4. Then work on your own group, and read the board before you submit."""
 
+SPAWN_CAP_NOTE = """Each agent, you included, can make at most {cap} research calls itself (searches, opening and reading filings, read_table). The rest of the team's {pool} calls can only be used by copies: to use them, spawn copies and hand them calls."""
+
 SPAWN_ROOT_OPEN = """You are agent1. You can work alone or grow a team as the request needs: spawn starts a copy of you with a fresh context on companies you choose and hands it part of your research calls. The whole team shares {pool} research calls, all yours at the start, and one table and message board. Copies can start copies of their own ({depth} levels below you at most, {cap} agents in all). Never give a company to two agents. Every agent writes its own cells and submits when its share is done; the table is graded once, after every agent has submitted."""
 
 PARTS = {"protocol", "rule", "tips", "tips2", "lead", "spawnrule", "spawnplan", "spawnsize"}
@@ -342,6 +344,11 @@ NOTE_3_LEFT = "\n[budget: 3 research calls left; set_cells and submit do not cou
 NOTE_USED_UP = "\n[budget: research calls used up. set_cells and submit still work: write your cells now, then submit]"
 NOT_RUN = "Not run: your research budget is used up. Write your cells with set_cells, then submit."
 NOT_RUN_WRITES = "Not run: write limit reached. Call submit."
+# strict submit (widesec.env.STRICT_SUBMIT): after the last research call only submit runs
+STRICT_3_LEFT = ("\n[budget: 3 research calls left. Write your cells now: after your last research call only submit "
+                 "runs, and an agent that does not submit gets none of its cells graded]")
+STRICT_USED_UP = "\n[budget: research calls used up. Call submit now; any other call ends your work ungraded]"
+STRICT_ENDED = "Not run: your research calls were used up and you did not submit, so your cells are not graded."
 
 
 SPAWNED = re.compile(r"\[spawned:(agent\d+)\]$")  # the env's tag ends the spawn reply's first line
@@ -370,6 +377,7 @@ async def run_agent(client, ep: Episode, a: AgentRun, tools: list[dict], max_tur
         a.usage.update(usage)
         a.usage["requests"] += 1
         msg["_t"] = time.time()  # "_" keys are never sent to a model; they give the viewer one clock for all agents
+        msg["_usage"] = {k: usage.get(k, 0) for k in ("prompt", "completion")}  # per call, for derived latency
         a.messages.append(msg)
         tcs = msg.get("tool_calls") or []
         if not tcs:
@@ -460,7 +468,7 @@ def system_prompt(design: Design, me: str, names: list[str], prompt: str = "base
         if "lead" in parts and me == boss:
             extra.append(LEAD_RULE.format(workers=", ".join(workers), k=len(workers)))
     elif design.roles == "spawn":
-        from .env import SPAWN_MAX_AGENTS, SPAWN_MAX_DEPTH
+        from .env import SPAWN_MAX_AGENTS, SPAWN_MAX_DEPTH, SPAWN_OWN_CAP
 
         rules = RULES.format(turns="your").replace("You have your tool calls", "Your research calls are limited (see above)")
         if spawn is None:
@@ -471,6 +479,8 @@ def system_prompt(design: Design, me: str, names: list[str], prompt: str = "base
                 head = SPAWN_ROOT.format(pool=design.pool, depth=SPAWN_MAX_DEPTH, cap=SPAWN_MAX_AGENTS)
             if "spawnrule" in parts:
                 extra.append(SPAWN_RULE)
+            if SPAWN_OWN_CAP:
+                extra.append(SPAWN_CAP_NOTE.format(cap=SPAWN_OWN_CAP, pool=design.pool))
             if "spawnplan" in parts:
                 extra.append(SPAWN_PLAN)
         else:

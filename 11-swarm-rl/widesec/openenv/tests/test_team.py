@@ -288,3 +288,28 @@ def test_rewrite_within_tolerance_keeps_author(env_cls):
     call(a, "set_cells", cells=[{"company": "AAA", "column": "rd", "value": "2010000", "chunk_id": "a-1"}])
     assert "Stored" in text(call(b, "set_cells", cells=[{"company": "AAA", "column": "rd", "value": "20,100,000",
                                                          "chunk_id": "a-1"}]))
+
+
+def test_strict_submit_drops_an_agent_that_does_not_submit(env_cls, monkeypatch):
+    """Strict submit (training only): after the research budget only submit runs; any other call ends the agent and
+    its cells are not graded. An agent that submits keeps its cells."""
+    import widesec_openenv.environment as E
+
+    monkeypatch.setattr(E, "STRICT_SUBMIT", True)
+    cell = [{"company": "AAA", "column": "net_income", "value": "1", "chunk_id": "a-1"}]
+    a = env_cls()
+    a.reset(split="bench", task_id="fx-easy", team_id="strict1", max_tool_calls=2)
+    assert "Stored" in text(call(a, "set_cells", cells=cell))  # before the budget is used, writes run
+    call(a, "read_table")
+    o = call(a, "read_table")
+    assert "Call submit now" in text(o) and not o.done
+    o = call(a, "set_cells", cells=cell)  # after the budget: not run, the agent is done, ungraded
+    assert o.done and "not graded" in text(o)
+    assert o.metadata["team_result"]["dropped"] == ["agent1"] and o.metadata["team_result"]["predicted"] == 0
+    b = env_cls()
+    b.reset(split="bench", task_id="fx-easy", team_id="strict2", max_tool_calls=2)
+    call(b, "set_cells", cells=cell)
+    call(b, "read_table")
+    call(b, "read_table")
+    o = call(b, "submit")  # submit still runs after the budget: the cell is graded
+    assert o.done and o.metadata["team_result"]["dropped"] == [] and o.metadata["team_result"]["predicted"] == 1

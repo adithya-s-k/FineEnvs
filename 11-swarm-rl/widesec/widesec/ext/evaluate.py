@@ -114,6 +114,11 @@ async def main_async(a):
                 active[id(client)] -= 1
         r.update({"model": m, "seed": s, "setup": s_name, "bench": bench.name})
         traj = r.pop("messages", None)
+        try:  # Avalon-M1 derived latency from the per-call usage agents.py records (widesec.latency)
+            from ..latency import derived_latency
+            r["dlat"] = derived_latency(traj) if isinstance(traj, dict) else {}
+        except Exception as e:  # noqa: BLE001
+            r["dlat"] = {"error": repr(e)[:200]}
         tdir = out / "traj" / m / s_name
         tdir.mkdir(parents=True, exist_ok=True)
         with open(tdir / f"{t['id']}-s{s}.json", "w") as f:

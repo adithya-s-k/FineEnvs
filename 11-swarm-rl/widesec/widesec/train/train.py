@@ -213,6 +213,7 @@ class WideSecRolloutLoop(s3_train.TeamRolloutLoop):
             "team/f1": float(res.get("f1", 0.0)), "team/precision": float(res.get("precision", 0.0)),
             "team/recall": float(res.get("recall", 0.0)), "team/table_success": float(bool(res.get("table_success"))),
             "team/malformed": float(res.get("malformed", 0) > 0), "team/timed_out": float(bool(res.get("timed_out"))),
+            "team/dropped_agents": float(len(res.get("dropped") or [])) / max(1, len(agents)),
             "team/tool_calls": float(np.mean([a["tool_calls"] for a in ep["agents"]])),
             "team/sampled_tokens": float(sum(ag.sampled for ag in agents.values())),
             "team/context_full": float(np.mean([ag.finish == "context" for ag in agents.values()])),

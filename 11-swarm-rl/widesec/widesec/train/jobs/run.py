@@ -151,6 +151,13 @@ def raise_nofile() -> None:
 
 
 def main() -> None:
+    if "--spawn-own-cap" in sys.argv:  # an env setting (widesec.env.SPAWN_OWN_CAP): every process of the Job reads it
+        i = sys.argv.index("--spawn-own-cap")
+        os.environ["WIDESEC_SPAWN_OWN_CAP"] = sys.argv[i + 1]
+        del sys.argv[i:i + 2]
+    if "--strict-submit" in sys.argv:  # widesec.env.STRICT_SUBMIT for the Job's env server (training rollouts only)
+        sys.argv.remove("--strict-submit")
+        os.environ["WIDESEC_STRICT_SUBMIT"] = "1"
     if "--eval-ckpts" in sys.argv or "--follow" in sys.argv:  # side-by-side or continuous evals (eval_ckpts.py)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import eval_ckpts

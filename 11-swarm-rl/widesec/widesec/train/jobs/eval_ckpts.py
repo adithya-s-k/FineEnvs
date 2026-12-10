@@ -133,7 +133,7 @@ def one_policy(i: int, label: str, path: str, a, out: Path, db: Path, tasks: Pat
                 for line in (PRIVATE / "eval" / f"{label}-{which}" / "results.jsonl").open():
                     r = json.loads(line)
                     scores.append({k: r.get(k) for k in ("task_id", "tier", "seed", "f1", "precision", "recall", "malformed",
-                                                        "predicted", "gold", "wall_s", "turns")})
+                                                        "predicted", "gold", "wall_s", "turns", "dlat")})
                 (out / label / f"eval-{which}-scores.jsonl").write_text("\n".join(json.dumps(x) for x in scores) + "\n")
                 by = {}
                 for x in scores:
@@ -141,8 +141,21 @@ def one_policy(i: int, label: str, path: str, a, out: Path, db: Path, tasks: Pat
                 results[label][f"eval-{which}"] = {t: round(sum(v) / len(v), 4) for t, v in by.items()}
                 results[label][f"eval-{which}-cost"] = {
                     "wall_s": round(sum(x.get("wall_s") or 0 for x in scores) / max(1, len(scores)), 1),
-                    "calls": round(sum(x.get("turns") or 0 for x in scores) / max(1, len(scores)), 1)}
+                    "calls": round(sum(x.get("turns") or 0 for x in scores) / max(1, len(scores)), 1),
+                    "dlat_s": round(sum((x.get("dlat") or {}).get("latency_s") or 0 for x in scores) / max(1, len(scores)), 1),
+                    "serial_s": round(sum((x.get("dlat") or {}).get("serial_s") or 0 for x in scores) / max(1, len(scores)), 1)}
                 log(f"{label} eval-{which}: {results[label][f'eval-{which}']}")
+                lat = {}  # derived latency (widesec.latency), speedup and team size per tier, next to the score
+                for x in scores:
+                    d = x.get("dlat") or {}
+                    if d.get("latency_s") is not None:
+                        lat.setdefault(x["tier"], []).append((d["latency_s"], d.get("speedup") or 1.0, d.get("agents") or 1))
+                if lat:
+                    results[label][f"dlat-{which}"] = {t: {"latency_s": round(sum(v[0] for v in vs) / len(vs), 1),
+                                                         "speedup": round(sum(v[1] for v in vs) / len(vs), 2),
+                                                         "agents": round(sum(v[2] for v in vs) / len(vs), 2)}
+                                                     for t, vs in lat.items()}
+                    log(f"{label} dlat-{which}: {results[label][f'dlat-{which}']}")
         finally:
             vllm.terminate()
     except Exception as e:  # noqa: BLE001

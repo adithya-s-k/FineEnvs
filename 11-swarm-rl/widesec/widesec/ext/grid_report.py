@@ -22,7 +22,8 @@ CONFIG = {  # checkpoint label prefix -> (configuration, setup)
     "talk3": ("Talking team x3", "talk3"), "team3": ("Fixed split x3", "team3"), "solo120": ("One agent, 120 calls", "solo120"),
     "spawn": ("Spawn (original prompt)", "spawn"), "spawnsize": ("Spawn, request-sized", "spawnsize"),
     "boss3": ("Lead + 2 workers", "boss3"), "team2loo": ("Fixed split x2 + own credit", "team2"),
-    "team3loo": ("Fixed split x3 + own credit", "team3"), "solo": ("One agent, 40 calls", "solo")}
+    "team3loo": ("Fixed split x3 + own credit", "team3"), "solo": ("One agent, 40 calls", "solo"),
+    "team3r2": ("Fixed split x3, round 2", "team3"), "team3r3": ("Fixed split x3, round 3", "team3")}
 SETUP_CONFIGS = defaultdict(list)  # setup -> configurations trained in it (a base run in that setup is their stage 0)
 for k, (c, s) in CONFIG.items():
     SETUP_CONFIGS[s].append(k)
@@ -86,6 +87,9 @@ def build(dirs: list[str]) -> dict:
                "ktok": sum(x.get("prompt", 0) + x.get("completion", 0) for x in u) / n / 1e3,
                "wall_s": sum(r.get("wall_s") or 0 for r in rs) / n,
                "agents": sum(len(r.get("agents") or []) for r in rs) / n}
+        lat = [r["dlat"]["latency_s"] for r in rs if isinstance(r.get("dlat"), dict) and r["dlat"].get("latency_s") is not None]
+        if lat:
+            row["dlat_s"] = sum(lat) / len(lat)
         for k in EXTRA.get(b, []):
             vals = [r.get(k) for r in rs if isinstance(r.get(k), (int, float))]
             if vals:

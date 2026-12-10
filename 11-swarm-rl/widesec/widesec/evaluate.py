@@ -17,6 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .agents import DESIGNS, make_client, run_design
+from widesec.latency import derived_latency
 from .env import Library
 from .models import MODELS
 
@@ -79,6 +80,8 @@ async def main_async(a):
                 r = {"task_id": t["id"], "tier": t["tier"], "design": d.name, "errored": True, "error": repr(e)[:800]}
         r.update({"model": m, "seed": s, "design": d.name})
         traj = r.pop("messages", None)
+        if traj and not r.get("errored"):
+            r["dlat"] = derived_latency(traj)
         tdir = out / "traj" / m / d.name
         tdir.mkdir(parents=True, exist_ok=True)
         with open(tdir / f"{t['id']}-s{s}.json", "w") as f:
