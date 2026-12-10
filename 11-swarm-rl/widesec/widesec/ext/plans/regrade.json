@@ -1,0 +1,8 @@
+{"policies": {"judge": {"path": "Qwen/Qwen3-32B", "spec": "qwen3-32b-judge", "tool_parser": "hermes",
+                        "reasoning_parser": "qwen3", "max_model_len": 32768, "replicas": 2}},
+ "evals": [{"name": "regrade-qwen3-32b", "bench": "regrade", "judge": "qwen3-32b", "judge_policy": "judge",
+            "validate_fb": 300,
+            "runs": ["widesec-ext/grid-base-r3/bcp-base", "widesec-ext/grid-base-r3/fb-base",
+                     "widesec-ext/grid-ckpt1-r3/bcp-c1", "widesec-ext/grid-ckpt1-r3/fb-c1",
+                     "widesec-ext/grid-ckpt2-r3/bcp-c2", "widesec-ext/grid-ckpt2-r3/fb-c2",
+                     "widesec-ext/grid-ckpt3-r3/bcp-c3", "widesec-ext/grid-ckpt3-r3/fb-c3"]}]}

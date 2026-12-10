@@ -1,0 +1,5 @@
+{"evals": [
+ {"name": "fb-repro-linked", "bench": "financebench", "corpus": "linked", "seeds": 1, "models": ["gpt-5-mini"],
+  "setups": ["solo"], "context": 120000, "episodes": 24},
+ {"name": "fb-repro-full", "bench": "financebench", "seeds": 1, "models": ["gpt-5-mini"],
+  "setups": ["solo"], "context": 120000, "episodes": 24}]}

@@ -1,0 +1,51 @@
+{
+ "policies": {
+  "boss3-140": "/runs/widesec/widesec-cont3-boss3/train/checkpoint-100",
+  "team2loo-40": "/runs/widesec/widesec-v2-team2-loo/train/checkpoint-40",
+  "team2loo-140": "/runs/widesec/widesec-cont3-team2loo/train/checkpoint-100",
+  "team3loo-40": "/runs/widesec/widesec-sweep-team3-loo/train/checkpoint-40",
+  "team3loo-140": "/runs/widesec/widesec-cont3-team3loo/train/checkpoint-100",
+  "solo-40": "/runs/widesec/widesec-sweep-solo-b/train/checkpoint-40",
+  "solo-140": "/runs/widesec/widesec-cont3-solo/train/checkpoint-100"
+ },
+ "evals": [
+  {
+   "name": "trqa-wiki2-ckpt3",
+   "bench": "trqa",
+   "split": "wiki2",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "models": [
+    "boss3-140@boss3",
+    "team2loo-40@team2",
+    "team2loo-140@team2",
+    "team3loo-40@team3",
+    "team3loo-140@team3",
+    "solo-40@solo",
+    "solo-140@solo"
+   ]
+  },
+  {
+   "name": "trqa-ecommerce-ckpt3",
+   "bench": "trqa",
+   "split": "ecommerce",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "models": [
+    "boss3-140@boss3",
+    "team2loo-40@team2",
+    "team2loo-140@team2",
+    "team3loo-40@team3",
+    "team3loo-140@team3",
+    "solo-40@solo",
+    "solo-140@solo"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "policies": {
+  "qwen3.5-4b-base": {
+   "path": "Qwen/Qwen3.5-4B",
+   "replicas": 7
+  }
+ },
+ "evals": [
+  {
+   "name": "trqa-wiki2-base",
+   "bench": "trqa",
+   "split": "wiki2",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 384,
+   "models": [
+    "qwen3.5-4b-base@solo+solo120+team2+team3+talk3+boss3+spawn+spawnsize"
+   ]
+  },
+  {
+   "name": "trqa-ecommerce-base",
+   "bench": "trqa",
+   "split": "ecommerce",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 384,
+   "models": [
+    "qwen3.5-4b-base@solo+solo120+team2+team3+talk3+boss3+spawn+spawnsize"
+   ]
+  }
+ ]
+}

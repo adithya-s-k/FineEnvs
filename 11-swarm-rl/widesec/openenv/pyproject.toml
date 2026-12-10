@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "widesec-openenv"
+version = "0.1.0"
+description = "OpenEnv MCP server for Wide SEC tables (single agents and teams)"
+requires-python = ">=3.11"
+dependencies = ["openenv>=0.7", "fastmcp>=3,<4", "uvicorn[standard]>=0.30"]
+
+[tool.setuptools.packages.find]
+include = ["widesec_openenv*"]

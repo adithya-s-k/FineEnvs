@@ -1,0 +1,99 @@
+{
+ "policies": {
+  "solo120-140": "/runs/widesec/widesec-cont3-solo120/train/checkpoint-100",
+  "solo120-240": "/runs/widesec/widesec-big-solo120/train/checkpoint-100",
+  "spawn-40": "/runs/widesec/widesec-sweep-spawn/train/checkpoint-40",
+  "spawn-140": "/runs/widesec/widesec-cont3-spawn/train/checkpoint-100",
+  "spawn-240": "/runs/widesec/widesec-big-spawn-alloc2/train/checkpoint-100",
+  "spawnsize-240": "/runs/widesec/widesec-big-spawn-size2/train/checkpoint-100",
+  "boss3-40": "/runs/widesec/widesec-v2-boss3/train/checkpoint-40"
+ },
+ "evals": [
+  {
+   "name": "v1-c2",
+   "bench": "widesec",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "solo120-140@solo120",
+    "solo120-240@solo120",
+    "spawn-40@spawn",
+    "spawn-140@spawn",
+    "spawn-240@spawn",
+    "spawnsize-240@spawnsize",
+    "boss3-40@boss3"
+   ],
+   "split": "v1",
+   "episodes": 32
+  },
+  {
+   "name": "lh-c2",
+   "bench": "widesec",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "solo120-140@solo120",
+    "solo120-240@solo120",
+    "spawn-40@spawn",
+    "spawn-140@spawn",
+    "spawn-240@spawn",
+    "spawnsize-240@spawnsize",
+    "boss3-40@boss3"
+   ],
+   "split": "lh",
+   "episodes": 8
+  },
+  {
+   "name": "bcp-c2",
+   "bench": "browsecomp_plus",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "solo120-140@solo120",
+    "solo120-240@solo120",
+    "spawn-40@spawn",
+    "spawn-140@spawn",
+    "spawn-240@spawn",
+    "spawnsize-240@spawnsize",
+    "boss3-40@boss3"
+   ],
+   "limit": 100,
+   "sample": true,
+   "episodes": 256
+  },
+  {
+   "name": "qampari-c2",
+   "bench": "qampari",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "solo120-140@solo120",
+    "solo120-240@solo120",
+    "spawn-40@spawn",
+    "spawn-140@spawn",
+    "spawn-240@spawn",
+    "spawnsize-240@spawnsize",
+    "boss3-40@boss3"
+   ],
+   "limit": 200,
+   "sample": true,
+   "episodes": 256
+  },
+  {
+   "name": "fb-c2",
+   "bench": "financebench",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "solo120-140@solo120",
+    "solo120-240@solo120",
+    "spawn-40@spawn",
+    "spawn-140@spawn",
+    "spawn-240@spawn",
+    "spawnsize-240@spawnsize",
+    "boss3-40@boss3"
+   ],
+   "episodes": 256
+  }
+ ]
+}

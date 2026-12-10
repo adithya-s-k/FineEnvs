@@ -1,0 +1,51 @@
+{
+ "policies": {
+  "talk3-40": "/runs/widesec/widesec-v2-talk3/train/checkpoint-40",
+  "talk3-140": "/runs/widesec/widesec-cont3-talk3/train/checkpoint-100",
+  "talk3-240": "/runs/widesec/widesec-big-talk3/train/checkpoint-100",
+  "team3-40": "/runs/widesec/widesec-sweep-team3/train/checkpoint-40",
+  "team3-140": "/runs/widesec/widesec-cont3-team3/train/checkpoint-100",
+  "team3-240": "/runs/widesec/widesec-big-team3b/train/checkpoint-100",
+  "solo120-40": "/runs/widesec/widesec-v2-solo120/train/checkpoint-40"
+ },
+ "evals": [
+  {
+   "name": "trqa-wiki2-ckpt1",
+   "bench": "trqa",
+   "split": "wiki2",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "models": [
+    "talk3-40@talk3",
+    "talk3-140@talk3",
+    "talk3-240@talk3",
+    "team3-40@team3",
+    "team3-140@team3",
+    "team3-240@team3",
+    "solo120-40@solo120"
+   ]
+  },
+  {
+   "name": "trqa-ecommerce-ckpt1",
+   "bench": "trqa",
+   "split": "ecommerce",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "models": [
+    "talk3-40@talk3",
+    "talk3-140@talk3",
+    "talk3-240@talk3",
+    "team3-40@team3",
+    "team3-140@team3",
+    "team3-240@team3",
+    "solo120-40@solo120"
+   ]
+  }
+ ]
+}

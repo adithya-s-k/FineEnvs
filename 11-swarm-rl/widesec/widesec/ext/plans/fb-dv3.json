@@ -1,0 +1,55 @@
+{
+ "policies": {
+  "solo-302": {
+   "path": "/runs/widesec/widesec-dv3-solo40/train/checkpoint-50",
+   "replicas": 4
+  },
+  "solo-262": {
+   "path": "/runs/widesec/widesec-dv3-solo40/train/checkpoint-10",
+   "replicas": 3
+  },
+  "judge": {
+   "path": "Qwen/Qwen3-32B",
+   "spec": "qwen3-32b-judge",
+   "tool_parser": "hermes",
+   "reasoning_parser": "qwen3",
+   "max_model_len": 32768,
+   "replicas": 1
+  }
+ },
+ "evals": [
+  {
+   "bench": "financebench",
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "judge_policy": "judge",
+   "bench_args": {
+    "judge": "qwen3-32b"
+   },
+   "name": "fb-dv3",
+   "models": [
+    "solo-302@solo",
+    "solo-262@solo"
+   ]
+  },
+  {
+   "bench": "financebench",
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "judge_policy": "judge",
+   "bench_args": {
+    "judge": "qwen3-32b"
+   },
+   "name": "fb-dv3-fold50",
+   "models": [
+    "solo-302@solo",
+    "solo-262@solo"
+   ],
+   "env": {
+    "WIDESEC_FOLD_TO": "0.5"
+   }
+  }
+ ]
+}

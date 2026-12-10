@@ -1,0 +1,99 @@
+{
+ "policies": {
+  "talk3-40": "/runs/widesec/widesec-v2-talk3/train/checkpoint-40",
+  "talk3-140": "/runs/widesec/widesec-cont3-talk3/train/checkpoint-100",
+  "talk3-240": "/runs/widesec/widesec-big-talk3/train/checkpoint-100",
+  "team3-40": "/runs/widesec/widesec-sweep-team3/train/checkpoint-40",
+  "team3-140": "/runs/widesec/widesec-cont3-team3/train/checkpoint-100",
+  "team3-240": "/runs/widesec/widesec-big-team3b/train/checkpoint-100",
+  "solo120-40": "/runs/widesec/widesec-v2-solo120/train/checkpoint-40"
+ },
+ "evals": [
+  {
+   "name": "v1-c1",
+   "bench": "widesec",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "talk3-40@talk3",
+    "talk3-140@talk3",
+    "talk3-240@talk3",
+    "team3-40@team3",
+    "team3-140@team3",
+    "team3-240@team3",
+    "solo120-40@solo120"
+   ],
+   "split": "v1",
+   "episodes": 32
+  },
+  {
+   "name": "lh-c1",
+   "bench": "widesec",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "talk3-40@talk3",
+    "talk3-140@talk3",
+    "talk3-240@talk3",
+    "team3-40@team3",
+    "team3-140@team3",
+    "team3-240@team3",
+    "solo120-40@solo120"
+   ],
+   "split": "lh",
+   "episodes": 8
+  },
+  {
+   "name": "bcp-c1",
+   "bench": "browsecomp_plus",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "talk3-40@talk3",
+    "talk3-140@talk3",
+    "talk3-240@talk3",
+    "team3-40@team3",
+    "team3-140@team3",
+    "team3-240@team3",
+    "solo120-40@solo120"
+   ],
+   "limit": 100,
+   "sample": true,
+   "episodes": 256
+  },
+  {
+   "name": "qampari-c1",
+   "bench": "qampari",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "talk3-40@talk3",
+    "talk3-140@talk3",
+    "talk3-240@talk3",
+    "team3-40@team3",
+    "team3-140@team3",
+    "team3-240@team3",
+    "solo120-40@solo120"
+   ],
+   "limit": 200,
+   "sample": true,
+   "episodes": 256
+  },
+  {
+   "name": "fb-c1",
+   "bench": "financebench",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "talk3-40@talk3",
+    "talk3-140@talk3",
+    "talk3-240@talk3",
+    "team3-40@team3",
+    "team3-140@team3",
+    "team3-240@team3",
+    "solo120-40@solo120"
+   ],
+   "episodes": 256
+  }
+ ]
+}
