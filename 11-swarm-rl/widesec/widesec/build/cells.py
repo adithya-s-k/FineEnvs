@@ -33,6 +33,8 @@ def load_companies(d: Path):
     if sub_path.exists():
         for r in pq.read_table(sub_path, columns=["adsh", "cik"]).to_pylist():
             adsh_cik[r["adsh"]] = int(r["cik"])
+    resolved_path = d / "sec" / "resolved.json"  # from EDGAR company search, see edgar.py
+    resolved = {t.upper(): c for t, c in json.loads(resolved_path.read_text()).items() if c} if resolved_path.exists() else {}
     by_ticker = defaultdict(list)
     for f in filings:
         by_ticker[f["ticker"].upper()].append(f)
@@ -48,6 +50,9 @@ def load_companies(d: Path):
         if ciks:
             ticker_cik[t] = ciks.most_common(1)[0][0]
             how["fsn_accession"] += 1
+        elif t in resolved:
+            ticker_cik[t] = resolved[t]
+            how["edgar_search"] += 1
     print("ticker -> CIK:", dict(how), "unmapped:", len(by_ticker) - len(ticker_cik))
     return filings, by_ticker, ticker_cik
 
