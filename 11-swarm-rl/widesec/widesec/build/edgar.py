@@ -16,6 +16,7 @@ import httpx
 
 CIK = re.compile(r"CIK=0*(\d+)|<cik>0*(\d+)</cik>", re.I)
 UNKNOWN = object()  # the request failed: EDGAR gave no answer
+NO_MATCH = "No matching Ticker Symbol"  # EDGAR's page for a ticker it does not know
 
 
 def _lookup(ticker: str, headers: dict) -> int | None | object:
@@ -30,8 +31,11 @@ def _lookup(ticker: str, headers: dict) -> int | None | object:
             continue
         if r.status_code == 200:
             m = CIK.search(r.text)
-            return int(m.group(1) or m.group(2)) if m else None
-        time.sleep(2**k)
+            if m:
+                return int(m.group(1) or m.group(2))
+            if NO_MATCH in r.text:
+                return None
+        time.sleep(2**k)  # an error status, or a page that is neither an answer nor "no such ticker"
     return UNKNOWN
 
 

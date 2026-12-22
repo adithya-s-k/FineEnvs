@@ -43,7 +43,8 @@ def test_found_and_unknown_tickers_are_cached(ask, tmp_path):
     assert ask.calls == []
 
 
-@pytest.mark.parametrize("failure", [(403, "denied"), (503, "busy"), httpx.ConnectTimeout("timed out")])
+@pytest.mark.parametrize("failure", [(403, "denied"), (503, "busy"), (200, "<html>Request Rate Threshold Exceeded</html>"),
+                                     httpx.ConnectTimeout("timed out")])
 def test_failed_request_is_retried_and_not_cached(ask, tmp_path, failure):
     ask.replies = {"TWTR": failure}
     assert edgar.resolve(["TWTR"], tmp_path, {}) == {}
