@@ -1,0 +1,51 @@
+{
+ "policies": {
+  "solo120-140": "/runs/widesec/widesec-cont3-solo120/train/checkpoint-100",
+  "solo120-240": "/runs/widesec/widesec-big-solo120/train/checkpoint-100",
+  "spawn-40": "/runs/widesec/widesec-sweep-spawn/train/checkpoint-40",
+  "spawn-140": "/runs/widesec/widesec-cont3-spawn/train/checkpoint-100",
+  "spawn-240": "/runs/widesec/widesec-big-spawn-alloc2/train/checkpoint-100",
+  "spawnsize-240": "/runs/widesec/widesec-big-spawn-size2/train/checkpoint-100",
+  "boss3-40": "/runs/widesec/widesec-v2-boss3/train/checkpoint-40"
+ },
+ "evals": [
+  {
+   "name": "trqa-wiki2-ckpt2",
+   "bench": "trqa",
+   "split": "wiki2",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "models": [
+    "solo120-140@solo120",
+    "solo120-240@solo120",
+    "spawn-40@spawn",
+    "spawn-140@spawn",
+    "spawn-240@spawn",
+    "spawnsize-240@spawnsize",
+    "boss3-40@boss3"
+   ]
+  },
+  {
+   "name": "trqa-ecommerce-ckpt2",
+   "bench": "trqa",
+   "split": "ecommerce",
+   "limit": 200,
+   "sample": true,
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "models": [
+    "solo120-140@solo120",
+    "solo120-240@solo120",
+    "spawn-40@spawn",
+    "spawn-140@spawn",
+    "spawn-240@spawn",
+    "spawnsize-240@spawnsize",
+    "boss3-40@boss3"
+   ]
+  }
+ ]
+}

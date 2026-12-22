@@ -1,0 +1,50 @@
+{
+ "policies": {
+  "solo-140": {
+   "path": "/runs/widesec/widesec-cont3-solo/train/checkpoint-100",
+   "replicas": 2
+  },
+  "solo-252": {
+   "path": "/runs/widesec/widesec-dv2-solo40/train/checkpoint-112",
+   "replicas": 2
+  },
+  "spawn-240": {
+   "path": "/runs/widesec/widesec-big-spawn-alloc2/train/checkpoint-100",
+   "replicas": 2
+  },
+  "spawn-292": {
+   "path": "/runs/widesec/widesec-dv2-spawn/train/checkpoint-52",
+   "replicas": 1
+  },
+  "judge": {
+   "path": "Qwen/Qwen3-32B",
+   "spec": "qwen3-32b-judge",
+   "tool_parser": "hermes",
+   "reasoning_parser": "qwen3",
+   "max_model_len": 32768,
+   "replicas": 1
+  }
+ },
+ "evals": [
+  {
+   "bench": "financebench",
+   "seeds": 1,
+   "context": 28672,
+   "episodes": 256,
+   "judge_policy": "judge",
+   "bench_args": {
+    "judge": "qwen3-32b"
+   },
+   "name": "fb-fold50",
+   "models": [
+    "solo-140@solo",
+    "solo-252@solo",
+    "spawn-240@spawn",
+    "spawn-292@spawn"
+   ],
+   "env": {
+    "WIDESEC_FOLD_TO": "0.5"
+   }
+  }
+ ]
+}

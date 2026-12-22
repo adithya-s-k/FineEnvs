@@ -1,0 +1,13 @@
+spec_version: 1
+name: widesec
+type: space
+runtime: fastapi
+app: widesec_openenv.server:app
+port: 8000
+
+variables:
+  WIDESEC_DB: /data/index/widesec.sqlite     # the search index (built by widesec.build.index)
+  WIDESEC_TASKS_DIR: /data/tasks             # <split>.jsonl task files (bench, train, ...)
+  WIDESEC_MAX_TOOL_CALLS: "40"
+  WIDESEC_TEAM_TIMEOUT_S: "3600"
+  MAX_CONCURRENT_ENVS: "256"

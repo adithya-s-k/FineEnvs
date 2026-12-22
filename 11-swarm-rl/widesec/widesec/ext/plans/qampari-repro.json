@@ -1,0 +1,27 @@
+{
+ "policies": {
+  "qwen3-8b": {
+   "path": "Qwen/Qwen3-8B",
+   "spec": "qwen3-8b-think",
+   "tool_parser": "hermes",
+   "gpu_memory_utilization": 0.75
+  }
+ },
+ "evals": [
+  {
+   "name": "qampari-repro",
+   "bench": "qampari",
+   "seeds": 1,
+   "models": [
+    "qwen3-8b"
+   ],
+   "policy_spec": "qwen3-8b-think",
+   "setups": [
+    "solo"
+   ],
+   "turns": 16,
+   "context": 36000,
+   "episodes": 48
+  }
+ ]
+}

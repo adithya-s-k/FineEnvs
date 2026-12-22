@@ -1,0 +1,66 @@
+{
+ "policies": {
+  "qwen3.5-4b-base": {
+   "path": "Qwen/Qwen3.5-4B",
+   "replicas": 7
+  }
+ },
+ "evals": [
+  {
+   "name": "v1-base",
+   "bench": "widesec",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "qwen3.5-4b-base@solo+solo120+team2+team3+talk3+boss3+spawn+spawnsize"
+   ],
+   "split": "v1",
+   "episodes": 32
+  },
+  {
+   "name": "lh-base",
+   "bench": "widesec",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "qwen3.5-4b-base@solo+solo120+team2+team3+talk3+boss3+spawn+spawnsize"
+   ],
+   "split": "lh",
+   "episodes": 8
+  },
+  {
+   "name": "bcp-base",
+   "bench": "browsecomp_plus",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "qwen3.5-4b-base@solo+solo120+team2+team3+talk3+boss3+spawn+spawnsize"
+   ],
+   "limit": 100,
+   "sample": true,
+   "episodes": 384
+  },
+  {
+   "name": "qampari-base",
+   "bench": "qampari",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "qwen3.5-4b-base@solo+solo120+team2+team3+talk3+boss3+spawn+spawnsize"
+   ],
+   "limit": 200,
+   "sample": true,
+   "episodes": 384
+  },
+  {
+   "name": "fb-base",
+   "bench": "financebench",
+   "seeds": 1,
+   "context": 28672,
+   "models": [
+    "qwen3.5-4b-base@solo+solo120+team2+team3+talk3+boss3+spawn+spawnsize"
+   ],
+   "episodes": 384
+  }
+ ]
+}

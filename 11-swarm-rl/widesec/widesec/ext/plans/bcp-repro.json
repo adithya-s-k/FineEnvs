@@ -1,0 +1,7 @@
+{"policies": {"gpt-oss-20b": {"path": "openai/gpt-oss-20b", "spec": "gpt-oss-20b-vllm", "tool_parser": "openai",
+                              "reasoning_parser": "openai_gptoss", "max_model_len": 131072}},
+ "evals": [
+  {"name": "bcp-official-loop", "bench": "bcp_official", "models": ["gpt-oss-20b"], "policy_spec": "gpt-oss-20b-vllm",
+   "limit": 100, "sample": true, "episodes": 32},
+  {"name": "bcp-our-solo", "bench": "browsecomp_plus", "models": ["gpt-oss-20b"], "policy_spec": "gpt-oss-20b-vllm",
+   "setups": ["solo"], "limit": 100, "sample": true, "seeds": 1, "turns": 100, "context": 120000, "episodes": 32}]}

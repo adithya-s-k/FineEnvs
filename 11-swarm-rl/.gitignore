@@ -1,0 +1,4 @@
+# Wide SEC benchmark gold (v1 and long-horizon tasks, results with gold): private, never in this public repo.
+widesec/bench/
+# the Wide SEC data builders are a package named build/ (the repo root ignores build/ dirs)
+!widesec/widesec/build/

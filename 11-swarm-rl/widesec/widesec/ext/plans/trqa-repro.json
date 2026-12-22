@@ -1,0 +1,9 @@
+{"policies": {"qwen2.5-7b": {"path": "Qwen/Qwen2.5-7B-Instruct", "spec": "qwen2.5-7b-react", "tool_parser": "hermes",
+                             "reasoning_parser": "", "max_model_len": 32768}},
+ "evals": [
+  {"name": "trqa-repro-wiki1", "bench": "trqa", "split": "wiki1", "seeds": 1, "models": ["qwen2.5-7b"],
+   "policy_spec": "qwen2.5-7b-react", "setups": ["solo"], "turns": 20, "context": 30000, "episodes": 96},
+  {"name": "trqa-repro-wiki2", "bench": "trqa", "split": "wiki2", "seeds": 1, "models": ["qwen2.5-7b"],
+   "policy_spec": "qwen2.5-7b-react", "setups": ["solo"], "turns": 20, "context": 30000, "episodes": 128},
+  {"name": "trqa-repro-ecommerce", "bench": "trqa", "split": "ecommerce", "seeds": 1, "models": ["qwen2.5-7b"],
+   "policy_spec": "qwen2.5-7b-react", "setups": ["solo"], "turns": 20, "context": 30000, "episodes": 128}]}
