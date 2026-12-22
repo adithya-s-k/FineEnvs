@@ -91,6 +91,7 @@ def main():
         found = edgar.resolve(still, sec, UA)  # last resort: EDGAR's company browser (cells.py reads the same file)
         print(f"recovered {len(found)} of {len(still)} remaining tickers from EDGAR company search")
         ciks = sorted(set(ciks) | set(found.values()))
+        unmapped = [t for t in still if t not in found]  # cells.py also checks each EDGAR answer against the filings
     print(f"corpus tickers {len(corpus_tickers)}, mapped to {len(ciks)} CIKs, unmapped {len(unmapped)}: {unmapped[:30]}")
     (sec / "unmapped_tickers.json").write_text(json.dumps(unmapped))
     urls = []
