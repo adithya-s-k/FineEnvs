@@ -7,12 +7,17 @@ SEC asks automated clients for a descriptive User-Agent and at most 10 requests 
 import argparse
 import asyncio
 import json
+import os
 from pathlib import Path
 
 import httpx
 import pyarrow.parquet as pq
 
-UA = {"User-Agent": "FineEnvs research client admin@example.org", "Accept-Encoding": "gzip, deflate"}
+from . import edgar
+
+# The SEC may reject (403) a placeholder contact: set SEC_USER_AGENT to a name and a real address for a full build.
+UA = {"User-Agent": os.environ.get("SEC_USER_AGENT", "FineEnvs research client admin@example.org"),
+      "Accept-Encoding": "gzip, deflate"}
 RATE = 8.0
 
 
@@ -82,6 +87,11 @@ def main():
         extra = {adsh_cik[f["accn"]] for f in filings if f["ticker"].upper() in set(unmapped) and f["accn"] in adsh_cik}
         print(f"recovered {len(extra)} CIKs for unmapped tickers from XBRL filing records")
         ciks = sorted(set(ciks) | extra)
+        still = [t for t in unmapped if not any(adsh_cik.get(f["accn"]) for f in filings if f["ticker"].upper() == t)]
+        found = edgar.resolve(still, sec, UA)  # last resort: EDGAR's company browser (cells.py reads the same file)
+        print(f"recovered {len(found)} of {len(still)} remaining tickers from EDGAR company search")
+        ciks = sorted(set(ciks) | set(found.values()))
+        unmapped = [t for t in still if t not in found]  # cells.py also checks each EDGAR answer against the filings
     print(f"corpus tickers {len(corpus_tickers)}, mapped to {len(ciks)} CIKs, unmapped {len(unmapped)}: {unmapped[:30]}")
     (sec / "unmapped_tickers.json").write_text(json.dumps(unmapped))
     urls = []

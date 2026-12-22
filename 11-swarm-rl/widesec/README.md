@@ -12,7 +12,7 @@ Design notes: [setup](https://claude.ai/artifact/KK8oE3ijoqA7Tvx1StfZcC) and [st
 | Step | Code | What it does |
 |---|---|---|
 | 1 | `widesec/build/corpus.py` | Harness-1 SEC corpus (2.1M chunks, every 2025 filing of 1,446 tickers) to `chunks.parquet` and `filings.parquet` |
-| 1 | `widesec/build/sec.py`, `fsn.py` | SEC structured data: ticker map, company records, XBRL company facts, Financial Statement and Notes text facts |
+| 1 | `widesec/build/sec.py`, `fsn.py` | SEC structured data: ticker map, company records, XBRL company facts, Financial Statement and Notes text facts. Set `SEC_USER_AGENT="<name> <email>"`, the contact the SEC asks automated clients for |
 | 2-3 | `widesec/build/cells.py` | Universe (companies with a 10-K in the corpus) and candidate cells from XBRL, for exactly the corpus filing |
 | 4 | `widesec/build/ground.py` | Grounding gate: keep a cell only if its value is printed next to its label in that filing |
 | - | `widesec/build/index.py` | SQLite FTS5 search index and company directory the tools read |

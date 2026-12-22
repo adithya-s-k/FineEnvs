@@ -33,6 +33,8 @@ def load_companies(d: Path):
     if sub_path.exists():
         for r in pq.read_table(sub_path, columns=["adsh", "cik"]).to_pylist():
             adsh_cik[r["adsh"]] = int(r["cik"])
+    resolved_path = d / "sec" / "resolved.json"  # from EDGAR company search, see edgar.py
+    resolved = {t.upper(): c for t, c in json.loads(resolved_path.read_text()).items() if c} if resolved_path.exists() else {}
     by_ticker = defaultdict(list)
     for f in filings:
         by_ticker[f["ticker"].upper()].append(f)
@@ -48,8 +50,25 @@ def load_companies(d: Path):
         if ciks:
             ticker_cik[t] = ciks.most_common(1)[0][0]
             how["fsn_accession"] += 1
+        elif t in resolved:
+            if _lists_filing(d, resolved[t], fs):
+                ticker_cik[t] = resolved[t]
+                how["edgar_search"] += 1
+            else:
+                how["edgar_search_rejected"] += 1
     print("ticker -> CIK:", dict(how), "unmapped:", len(by_ticker) - len(ticker_cik))
     return filings, by_ticker, ticker_cik
+
+
+def _lists_filing(d: Path, cik: int, fs: list[dict]) -> bool:
+    """True if the EDGAR submissions record of `cik` lists one of this ticker's corpus filings. EDGAR's company search
+    answers with whoever holds a ticker today, and an old ticker may since have passed to another company."""
+    p = d / "sec" / "submissions" / f"{cik}.json"
+    if not p.exists():
+        return False
+    recent = json.loads(p.read_text()).get("filings", {}).get("recent", {})
+    accns = {a.replace("-", "") for a in recent.get("accessionNumber", [])}
+    return any(f["accn"].replace("-", "") in accns for f in fs)
 
 
 def company_record(sub: dict) -> dict:
