@@ -111,7 +111,7 @@ uv run python rollout.py
 1. `MCPToolClient(base_url="https://AdithyaSK-jupyter-agent-openenv.hf.space").sync()` — connects to the deployed env over MCP.
 2. `env.list_tools()` — auto-discovers the 5 MCP tools the server exposes (4 notebook tools + `final_answer`).
 3. Converts the MCP tool schemas to OpenAI tool-call schemas.
-4. Loops up to `MAX_TURNS=6` calling `chat.completions.create` against `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` through `https://router.huggingface.co/v1`.
+4. Loops up to `MAX_TURNS=6` calling `chat.completions.create` against `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` through `https://router.huggingface.co/v1`.
 5. For each tool-call the model emits, it dispatches via `env.call_tool(name, **args)` and feeds the result back as a `tool` message.
 6. Stops when the model produces a turn with no tool calls, then prints the full trajectory.
 
@@ -120,7 +120,7 @@ uv run python rollout.py
 ```
 ================================================================================
 OpenEnv server: https://AdithyaSK-jupyter-agent-openenv.hf.space
-Model:          Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Model:          Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 Task:           Compute the mean and standard deviation of the list ...
 ================================================================================
 
@@ -144,7 +144,7 @@ Standard Deviation: 8.080222769206305
 | Variable | Default | Purpose |
 |---|---|---|
 | `OPENENV_URL` | `https://AdithyaSK-jupyter-agent-openenv.hf.space` | Where to find the OpenEnv server (set to `http://localhost:8000` for local Docker). |
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | Any HF Router model id, or swap the client for OpenAI native by editing `rollout.py`. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | Any HF Router model id, or swap the client for OpenAI native by editing `rollout.py`. |
 | `MAX_TURNS` | `6` | Hard cap on tool-call turns. |
 
 ## What's in this folder

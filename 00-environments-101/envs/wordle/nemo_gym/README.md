@@ -40,7 +40,7 @@ uv run python rollout.py                 # talks to deployed HF Space
 
 ```
 NeMo Gym server: https://fineenvs-wordle-nemo-gym.hf.space
-Provider: hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Provider: hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 [seed_session] cookies={'WordleResourcesServer___wordle': '...'}
 
@@ -62,7 +62,7 @@ Provider: hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:together
 | Variable | Default | Purpose |
 |---|---|---|
 | `NEMO_GYM_URL` | `https://fineenvs-wordle-nemo-gym.hf.space` | NeMo Gym server URL. |
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If contains `:` → HF Router. Else → OpenAI native. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If contains `:` → HF Router. Else → OpenAI native. |
 | `MAX_TURNS` | `6` | One turn per allowed guess. |
 
 ## What's in this folder

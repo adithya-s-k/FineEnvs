@@ -31,7 +31,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(REPO_ROOT / ".env")
 
 ENV_URL = os.environ.get("NEMO_GYM_URL", "https://AdithyaSK-jupyter-agent-nemo-gym.hf.space")
-MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:together")
+MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest")
 MAX_TURNS = int(os.environ.get("MAX_TURNS", "6"))
 
 # Tool spec is hardcoded here (mirrors the server's request schemas).

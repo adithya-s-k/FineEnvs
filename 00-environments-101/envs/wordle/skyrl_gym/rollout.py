@@ -24,7 +24,7 @@ load_dotenv(REPO_ROOT / ".env")
 
 from env import WordleSkyRLEnv  # noqa: E402
 
-MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:together")
+MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest")
 MAX_TURNS = int(os.environ.get("MAX_TURNS", "6"))
 
 SYSTEM = """You are playing Wordle.

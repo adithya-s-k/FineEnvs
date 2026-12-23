@@ -63,7 +63,7 @@ OPENENV_URL=http://localhost:8000 uv run python rollout.py
 ```
 OpenEnv server: https://fineenvs-wordle-openenv.hf.space
 Provider:       hf-router
-Model:          Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Model:          Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 Discovered 3 tools: ['guess', 'get_history', 'reset_game']
 
@@ -84,7 +84,7 @@ Discovered 3 tools: ['guess', 'get_history', 'reset_game']
 | Variable | Default | Purpose |
 |---|---|---|
 | `OPENENV_URL` | `https://fineenvs-wordle-openenv.hf.space` | OpenEnv server URL. |
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If contains `:` → HF Router. Else → OpenAI native. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If contains `:` → HF Router. Else → OpenAI native. |
 | `MAX_TURNS` | `8` | Hard cap (Wordle allows 6 guesses + a couple of slack turns for `reset_game` etc.). |
 
 ## What's in this folder

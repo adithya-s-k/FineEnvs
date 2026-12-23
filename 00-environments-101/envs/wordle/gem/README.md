@@ -54,7 +54,7 @@ uv run python rollout.py
 
 ```
 GEM env:    in-process WordleGemEnv (pure Python)
-Provider:   hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Provider:   hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 [reset] info={'answer': 'olive', 'max_turns': 6}
 [obs] Play Wordle! Guess the hidden 5-letter word in 6 attempts...
@@ -74,7 +74,7 @@ FINAL  cumulative_reward=0.4  done=True
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | Provider auto-detect. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | Provider auto-detect. |
 | `MAX_TURNS` | `6` | Wordle's 6-guess limit. |
 
 ## What's in this folder

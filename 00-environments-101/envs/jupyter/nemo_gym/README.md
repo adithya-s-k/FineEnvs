@@ -68,7 +68,7 @@ uv run python rollout.py
 ```
 NeMo Gym server: https://AdithyaSK-jupyter-agent-nemo-gym.hf.space
 Provider:        hf-router
-Model:           Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Model:           Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 [seed_session] 200; cookies={'JupyterAgentResourcesServer___jupyter_agent': '...'}
 
@@ -89,7 +89,7 @@ Answer submitted: The mean is 17.9, std is approximately 8.08.
 | Variable | Default | Purpose |
 |---|---|---|
 | `NEMO_GYM_URL` | `https://AdithyaSK-jupyter-agent-nemo-gym.hf.space` | NeMo Gym server URL. |
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If model id contains `:`, route via HF Router. Else use OpenAI. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If model id contains `:`, route via HF Router. Else use OpenAI. |
 | `MAX_TURNS` | `6` | Hard cap on tool-call turns. |
 
 ## Running the env locally

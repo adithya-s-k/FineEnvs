@@ -45,7 +45,7 @@ ORS_URL=http://localhost:8080 uv run python rollout.py
 ```
 ORS server: https://fineenvs-wordle-ors.hf.space
 Env name:   wordleors    split=train  task_index=0
-Provider:   hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Provider:   hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 50 tasks in 'train'. Using task #0: answer=apple
 Discovered 2 tools: ['get_history', 'guess']
@@ -65,7 +65,7 @@ Discovered 2 tools: ['get_history', 'guess']
 | `ORS_URL` | `https://fineenvs-wordle-ors.hf.space` | ORS server URL. |
 | `ORS_ENV_NAME` | `wordleors` | Env name registered on the server. |
 | `TASK_INDEX` | `0` | Which task in the train split. |
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If contains `:` → HF Router. Else → OpenAI native. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If contains `:` → HF Router. Else → OpenAI native. |
 | `MAX_TURNS` | `6` | One turn per allowed guess. |
 
 ## What's in this folder

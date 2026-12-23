@@ -42,7 +42,7 @@ from env import (  # noqa: E402
     get_notebook_state,
 )
 
-MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:together")
+MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest")
 MAX_TURNS = int(os.environ.get("MAX_TURNS", "6"))
 
 TASK = (
