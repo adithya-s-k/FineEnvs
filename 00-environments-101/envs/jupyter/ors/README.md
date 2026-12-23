@@ -78,7 +78,7 @@ ORS server: https://AdithyaSK-jupyter-agent-ors.hf.space
 Env name:   jupyteragentors
 Split:      train  task_index=0
 Provider:   hf-router
-Model:      Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Model:      Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 46 tasks in 'train' split. Using task #0.
 Discovered 5 tools: ['add_and_execute_code_cell', 'edit_and_execute_current_cell',
@@ -106,7 +106,7 @@ FINAL  cumulative_reward=1.18  finished=True
 | `ORS_ENV_NAME` | `jupyteragentors` | Env name registered on the server (verify via `GET /list_environments`). |
 | `ORS_SPLIT` | `train` | Split to draw the task from. |
 | `TASK_INDEX` | `0` | Which task in the split. |
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If it contains `:` it's routed via HF Router; otherwise OpenAI native. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If it contains `:` it's routed via HF Router; otherwise OpenAI native. |
 | `MAX_TURNS` | `8` | Hard cap on tool-call turns. |
 
 ## What's in this folder

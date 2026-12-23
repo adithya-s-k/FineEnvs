@@ -213,7 +213,7 @@ uv run python rollout.py
 
 | Variable | Default | Where it goes |
 |---|---|---|
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If it contains `:` → HF Router. Else → OpenAI native. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If it contains `:` → HF Router. Else → OpenAI native. |
 | `MAX_TURNS` | `6`–`8` | Hard cap on tool-call / step turns per rollout. |
 | `OPENENV_URL` / `ORS_URL` / `NEMO_GYM_URL` | deployed HF Space | Set to `http://localhost:<port>` to hit a local server. |
 

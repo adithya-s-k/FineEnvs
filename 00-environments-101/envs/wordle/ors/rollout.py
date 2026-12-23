@@ -23,7 +23,7 @@ ENV_URL = os.environ.get("ORS_URL", "https://fineenvs-wordle-ors.hf.space")
 ENV_NAME = os.environ.get("ORS_ENV_NAME", "wordleors")
 SPLIT = os.environ.get("ORS_SPLIT", "train")
 TASK_INDEX = int(os.environ.get("TASK_INDEX", "0"))
-MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:together")
+MODEL = os.environ.get("ROLLOUT_MODEL", "Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest")
 MAX_TURNS = int(os.environ.get("MAX_TURNS", "6"))
 
 SYSTEM = """You are playing Wordle. Use the `guess` tool with a 5-letter word.

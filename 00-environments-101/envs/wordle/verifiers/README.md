@@ -55,7 +55,7 @@ uv run python rollout.py
 
 ```
 Verifiers env: in-process WordleToolkit (pure Python, no E2B)
-Provider:      hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Provider:      hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 Tools:         ['get_history', 'guess']
 
 ──── turn 1 ────────────────────────────────────────
@@ -71,7 +71,7 @@ Tools:         ['get_history', 'guess']
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | Provider auto-detect by `:` suffix. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | Provider auto-detect by `:` suffix. |
 | `MAX_TURNS` | `6` | Hard cap matching Wordle's 6-guess limit. |
 
 ## What's in this folder

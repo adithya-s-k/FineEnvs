@@ -59,7 +59,7 @@ uv run python rollout.py
 
 ```
 SkyRL Gym env: in-process WordleSkyRLEnv (pure Python)
-Provider:      hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Provider:      hf-router    Model: Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 [init] info={'max_turns': 6, 'answer': 'noble'}
 
@@ -78,7 +78,7 @@ FINAL  cumulative_reward=0.1  done=True  answer=noble
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | Provider auto-detect by `:` suffix. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | Provider auto-detect by `:` suffix. |
 | `MAX_TURNS` | `6` | One per allowed Wordle guess. |
 
 ## What's in this folder

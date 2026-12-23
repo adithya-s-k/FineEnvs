@@ -80,7 +80,7 @@ uv run python rollout.py
 ```
 SkyRL Gym env: in-process JupyterSkyRLEnv (sandbox = E2B)
 Provider:      hf-router
-Model:         Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Model:         Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 
 [init] info={'max_turns': 6}
 
@@ -106,7 +106,7 @@ FINAL  cumulative_reward=1.0  done=True
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If model id contains `:`, route via HF Router. Else use OpenAI native. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If model id contains `:`, route via HF Router. Else use OpenAI native. |
 | `MAX_TURNS` | `6` | Hard cap on text-action turns. |
 
 ## What's in this folder

@@ -32,7 +32,7 @@ from env import create_verifiers_env
 env = create_verifiers_env()
 results = await env.evaluate(
     client=AsyncOpenAI(api_key=..., base_url="https://router.huggingface.co/v1"),
-    model="Qwen/Qwen3-Coder-480B-A35B-Instruct:together",
+    model="Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest",
 )
 ```
 
@@ -69,7 +69,7 @@ uv run python rollout.py
 ```
 Verifiers env: in-process (sandbox = E2B)
 Provider:      hf-router
-Model:         Qwen/Qwen3-Coder-480B-A35B-Instruct:together
+Model:         Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
 Tools:         ['add_and_execute_code_cell', 'edit_and_execute_current_cell',
                 'execute_shell_command', 'get_notebook_state']
 
@@ -90,7 +90,7 @@ Standard Deviation: 8.080222769206305
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:together` | If model id contains `:`, route via HF Router. Else use OpenAI native. |
+| `ROLLOUT_MODEL` | `Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest` | If model id contains `:`, route via HF Router. Else use OpenAI native. |
 | `MAX_TURNS` | `6` | Hard cap on tool-call turns. |
 
 ## What's in this folder
