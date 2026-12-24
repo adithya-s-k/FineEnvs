@@ -1,0 +1,16 @@
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "apple", "type": "repeated", "repeated_letter": true, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "jewel", "type": "repeated", "repeated_letter": true, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "knife", "type": "rare", "repeated_letter": false, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "knock", "type": "repeated", "repeated_letter": true, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "latch", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "lemon", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "lunar", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "night", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "olive", "type": "rare", "repeated_letter": false, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "omega", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "pearl", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "ridge", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "stone", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "train", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "yacht", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "zebra", "type": "rare", "repeated_letter": false, "rare_letter": true}

@@ -1,0 +1,16 @@
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "chair", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "crisp", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "drift", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "dwarf", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "eagle", "type": "repeated", "repeated_letter": true, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "flame", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "haste", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "heart", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "house", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "hover", "type": "rare", "repeated_letter": false, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "jumbo", "type": "rare", "repeated_letter": false, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "nerve", "type": "repeated", "repeated_letter": true, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "piano", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "quest", "type": "rare", "repeated_letter": false, "rare_letter": true}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "unwed", "type": "common", "repeated_letter": false, "rare_letter": false}
+{"prompt": [{"role": "user", "content": "Play Wordle! Guess the hidden 5-letter word. You have 6 attempts."}], "answer": "xenon", "type": "repeated", "repeated_letter": true, "rare_letter": true}
