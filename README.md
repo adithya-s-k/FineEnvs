@@ -4,9 +4,7 @@
 
 <h1>FineEnvs</h1>
 
-<h3>Open source RL environments for LLM agents</h3>
-
-<p><b>Build&nbsp; ·&nbsp; Deploy&nbsp; ·&nbsp; Train&nbsp; ·&nbsp; Eval&nbsp; — end to end, reproducible, in the open.</b></p>
+<h3>Learn to build RL environments and post-train LLMs with them</h3>
 
 <a href="https://huggingface.co/FineEnvs"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-FineEnvs-FFD21E?style=for-the-badge&labelColor=1a1a1a" alt="FineEnvs on Hugging Face" height="32"></a>
 <a href="https://huggingface.co/spaces/AdithyaSK/rl-environments-guide"><img src="https://img.shields.io/badge/%F0%9F%93%96-Read%20the%20Guide-4F46E5?style=for-the-badge&labelColor=1a1a1a" alt="The ultimate guide to RL environments" height="32"></a>
@@ -17,29 +15,67 @@
 
 ---
 
-## Why this exists
+FineEnvs is a set of worked examples for RL on LLMs. Eleven projects each take a real task, turn it into an
+environment and publish what came out: the code, the data, the rollouts and, for most of them, a trained model.
 
-The RL environment ecosystem is moving *fast*. New frameworks land every few weeks, each with its own
-vocabulary for the same handful of ideas, and most of what's written about them is either a launch post
-or a spec. Meanwhile the actual bottleneck in RL for LLMs has quietly shifted: the algorithm isn't the
-hard part any more — **the environment is.**
+- **New to this?** Follow [Start here](#start-here) from top to bottom.
+- **Already training models?** Go to the [projects](#projects), or [pick one by how it is graded](#pick-a-project-by-its-reward).
+- **Have a task of your own?** [Build an environment for it](#build-your-own-environment).
 
-So we're building the resource we wanted. Open source, end to end, and reproducible: how to *design* an
-environment, how to *build* it, how to *deploy* it, how to *train* against it, and how to *scale* it to
-thousands of concurrent sessions. Real code you can run, not diagrams of code someone else ran.
+Code, recipes and notebooks are in this repo. Environments, datasets, models and demos are on
+**[🤗 huggingface.co/FineEnvs](https://huggingface.co/FineEnvs)**.
 
-Every environment here works. Every rollout has been executed. Every training curve came from a job you
-can launch yourself, in one command, without a GPU of your own.
+---
 
-**Where things live:** source, recipes and notebooks in this repo · environments, datasets, models and
-demos on **[🤗 huggingface.co/FineEnvs](https://huggingface.co/FineEnvs)**.
+## Start here
+
+You need Python and a rough idea of how an LLM is trained. The first three steps need no GPU of your own.
+
+| | Step | Do this | You need |
+|:--:|---|---|---|
+| **1** | **Learn the ideas** | Read [The Ultimate Guide to RL Environments](https://huggingface.co/spaces/AdithyaSK/rl-environments-guide), or flip through the [30-minute talk](https://huggingface.co/spaces/AdithyaSK/rl-environments-101-slides) | a browser |
+| **2** | **Run an environment** | Watch a model play Wordle with the [quickstart](#quickstart) | a laptop and a Hugging Face token |
+| **3** | **Fine-tune a small model (SFT)** | The model learns by copying worked examples ([SFT docs](https://huggingface.co/docs/trl/sft_trainer)). Run the [SFT notebook](https://colab.research.google.com/github/adithya-s-k/FineEnvs/blob/main/04-smoldataenvs/notebooks/01_sft.ipynb) on verified agent trajectories | free Colab T4, about 15 min |
+| **4** | **Train with RL (GRPO)** | The model tries each task several times and learns from the attempts that scored best ([GRPO docs](https://huggingface.co/docs/trl/grpo_trainer)). Run the [RL notebook](https://colab.research.google.com/github/adithya-s-k/FineEnvs/blob/main/04-smoldataenvs/notebooks/02_rl.ipynb): build an environment in about 30 lines, then train against it | an A100, on Colab or HF Jobs |
+| **5** | **Go multi-turn** | Read [How to turn a game into an RL environment](https://huggingface.co/spaces/FineEnvs/geoguesser-article), including the reward that had to be redesigned | a browser; about $100 to reproduce |
+| **6** | **Train inside real coding agents** | Read [The Ultimate Guide to Multi-Harness RL](https://huggingface.co/spaces/FineEnvs/multi-harness-rl), then run [project 05](./05-multi-harness-rl/) | HF Jobs or Slurm |
+| **7** | **Choose a framework** | Compare the same environment written for six frameworks in [project 00](./00-environments-101/) | a laptop |
+| **8** | **Build your own** | Describe your task to the [agent skills](#build-your-own-environment), then [contribute it](./CONTRIBUTING.md) | a coding agent |
+
+---
+
+## Quickstart
+
+**Run an environment.** Wordle is pure Python, so there is no sandbox or server to set up. You need
+[uv](https://docs.astral.sh/uv/) and a [Hugging Face token](https://huggingface.co/settings/tokens) that can
+call Inference Providers:
+
+```bash
+git clone https://github.com/adithya-s-k/FineEnvs
+cd FineEnvs/00-environments-101/envs/wordle/verifiers
+
+export HF_TOKEN=hf_...
+export ROLLOUT_MODEL=Qwen/Qwen3-Coder-480B-A35B-Instruct:fastest
+uv sync && uv run python rollout.py
+```
+
+Each turn prints the guess and its feedback. The model often loses, so a final reward of 0.0 is a normal result.
+
+**Train against one.** This starts a GPU on [HF Jobs](https://huggingface.co/settings/jobs) with the training
+notebooks loaded and prints a JupyterLab URL. It asks which GPU you want. Jobs are billed by the hour and stop
+after 4 hours by default:
+
+```bash
+curl -sSL https://raw.githubusercontent.com/adithya-s-k/FineEnvs/main/tools/jupyter_launch.py | python3 -
+```
+
+<sub>Windows (PowerShell): `irm https://raw.githubusercontent.com/adithya-s-k/FineEnvs/main/tools/jupyter_launch.py | python -`.</sub>
 
 ---
 
 ## Projects
 
-Each numbered folder is a **self-contained, end-to-end project** — its own environments, notebooks,
-results and README, plus the Hub repos it owns. They read in order but stand alone.
+Each numbered folder stands alone, with its own environments, results and README.
 
 <!-- BEGIN:projects -->
 | # | Project | What you get | Status |
@@ -59,6 +95,27 @@ results and README, plus the Hub repos it owns. They read in order but stand alo
 
 <sub>Generated from each project's `project.yaml` by `tools/build_index.py`. Adding a project means
 editing that manifest, not this table.</sub>
+
+### Pick a project by its reward
+
+Most of the work in an environment is deciding how to grade it. Each project answers that differently:
+
+| How it is graded | Project |
+|---|---|
+| Comparison with a known answer, no LLM judge | [04 · SmolDataEnvs](./04-smoldataenvs/), [08 · Scott Wu Math](./08-math-environments/scott-wu-math/) |
+| Text similarity to a reference | [01 · LaTeX OCR](./01-latex-ocr/) |
+| Distance from the true location | [03 · GeoGuesser](./03-geoguesser/) |
+| A preference model and a VLM judge, when there is no right answer | [02 · Watercolour](./02-watercolour/) |
+| A judge model following a rubric | [08 · FineProofEnvs](./08-math-environments/fineproof/) |
+| A proof checked by the Lean kernel | [08 · openai/math](./08-math-environments/openai-math/) |
+| The gap to a proven optimum | [07 · PortSimEnv v1](./07-simulation-environments/portsim-v1/) |
+| Each step checked against a library of real reactions | [09 · RetroEnv](./09-retroenv/) |
+| The state of the app's document after the agent is done | [10 · DesignWorld](./10-design-world/) |
+
+<details>
+<summary><b>More about each project</b>: setup, results and links</summary>
+
+<br>
 
 ### <img src="./00-environments-101/assets/brand/icon-256.png" alt="" height="30" align="center"> [00 · RL Environments 101](./00-environments-101/) &nbsp;<sub>3 environments · 6 frameworks · 8 live Spaces</sub>
 
@@ -227,19 +284,23 @@ Qwen3.6-35B-A3B fully fine-tuned and then trained with GRPO in the replicas goes
 are in the [DesignWorld collection](https://huggingface.co/collections/FineEnvs/designworld-6b0d2eaea75522cac763304d)
 and linked from the [project README](./10-design-world/).
 
-> **More coming.** Each new project is another end-to-end recipe: an environment, a training run, and
-> the artifacts on the Hub. [Proposals and contributions welcome →](./CONTRIBUTING.md)
+</details>
 
-## Tooling
+## Build your own environment
 
-Apps for exploring and evaluating RL environments, in [`tooling/`](./tooling/):
+Five [SKILL.md](https://github.com/anthropics/skills)-spec agent skills in [`.claude/skills/`](./.claude/skills/) turn a plain-English description
+into a runnable RL environment across four frameworks. They work in **any** project — with Claude Code,
+Cursor, Codex, OpenCode, Gemini CLI and others.
 
-- **[HF RL Explorer](./tooling/hf-rl-explorer/)** ([Space](https://huggingface.co/spaces/FineEnvs/RL-Explorer)):
-  every RL environment on the Hub in one place (Harbor datasets, OpenEnv Spaces, NeMo Gym, Verifiers, verl and
-  SkyRL, MiMo), what each task asks and how it is graded, and agent rollouts on any of them, graded and compared.
-- **[MiMo RL Environment Explorer](./tooling/mimo-rl-explorer/)**
-  ([Space](https://huggingface.co/spaces/FineEnvs/MiMo-RL-Envs-Explorer)): the 7,780 MiMo-V2.6-RL environments,
-  rollouts on MiMo's own harness, and `mimo_harbor`, their conversion to Harbor datasets.
+| Skill | What it builds |
+|---|---|
+| **`rl-env-from-description`** | Orchestrator — interviews you, then ports across all four frameworks |
+| `generate-openenv-env` | [OpenEnv](https://github.com/openenv/OpenEnv) (Hugging Face / Meta) — HTTP + MCP |
+| `generate-ors-env` | [OpenReward](https://openreward.ai) (ORS) — per-tool-call rewards |
+| `generate-verifiers-env` | [Verifiers](https://github.com/PrimeIntellect-ai/verifiers) (Prime Intellect) — in-process + rubrics |
+| `generate-nemo-gym-env` | [NeMo Gym](https://github.com/NVIDIA-NeMo/Gym) (NVIDIA) — HTTP + post-episode `/verify` |
+
+> *"make me an env where the agent plays connect-four"* — that's the whole interface.
 
 ---
 
@@ -337,53 +398,23 @@ Long-form writing and conference talks, each one live on the Hub as a Space or b
 
 ---
 
-## Quickstart
+## Tooling
 
-**Run an environment.** Wordle is pure Python with no external backend — the fastest full rollout:
+Apps for exploring and evaluating RL environments, in [`tooling/`](./tooling/):
 
-```bash
-git clone https://github.com/adithya-s-k/FineEnvs
-cd FineEnvs
-cp .env.example .env          # HF_TOKEN, plus E2B_API_KEY for sandbox-backed envs
-
-cd 00-environments-101/envs/wordle/verifiers
-uv sync && uv run python rollout.py
-```
-
-**Train a model against one.** No GPU, no cluster, no setup — one command spins up a GPU with the
-notebooks loaded and prints a JupyterLab URL:
-
-```bash
-curl -sSL https://raw.githubusercontent.com/adithya-s-k/FineEnvs/main/tools/jupyter_launch.py | python3 -
-```
-
-<sub>Windows (PowerShell): `irm https://raw.githubusercontent.com/adithya-s-k/FineEnvs/main/tools/jupyter_launch.py | python -`. Set `FLAVOR=t4-small` for a cheaper GPU. Track jobs at [huggingface.co/settings/jobs](https://huggingface.co/settings/jobs).</sub>
+- **[HF RL Explorer](./tooling/hf-rl-explorer/)** ([Space](https://huggingface.co/spaces/FineEnvs/RL-Explorer)):
+  every RL environment on the Hub in one place (Harbor datasets, OpenEnv Spaces, NeMo Gym, Verifiers, verl and
+  SkyRL, MiMo), what each task asks and how it is graded, and agent rollouts on any of them, graded and compared.
+- **[MiMo RL Environment Explorer](./tooling/mimo-rl-explorer/)**
+  ([Space](https://huggingface.co/spaces/FineEnvs/MiMo-RL-Envs-Explorer)): the 7,780 MiMo-V2.6-RL environments,
+  rollouts on MiMo's own harness, and `mimo_harbor`, their conversion to Harbor datasets.
 
 ---
 
-## Build your own environment
+<details>
+<summary><b>Repository layout</b></summary>
 
-Five [SKILL.md](https://github.com/anthropics/skills)-spec agent skills turn a plain-English description
-into a runnable RL environment across four frameworks. They work in **any** project — with Claude Code,
-Cursor, Codex, OpenCode, Gemini CLI and others.
-
-```bash
-npx skills add adithya-s-k/FineEnvs
-```
-
-| Skill | What it builds |
-|---|---|
-| **`rl-env-from-description`** | Orchestrator — interviews you, then ports across all four frameworks |
-| `generate-openenv-env` | [OpenEnv](https://github.com/openenv/OpenEnv) (Hugging Face / Meta) — HTTP + MCP |
-| `generate-ors-env` | [OpenReward](https://openreward.ai) (ORS) — per-tool-call rewards |
-| `generate-verifiers-env` | [Verifiers](https://github.com/PrimeIntellect-ai/verifiers) (Prime Intellect) — in-process + rubrics |
-| `generate-nemo-gym-env` | [NeMo Gym](https://github.com/NVIDIA-NeMo/Gym) (NVIDIA) — HTTP + post-episode `/verify` |
-
-> *"make me an env where the agent plays connect-four"* — that's the whole interface.
-
----
-
-## Repository layout
+<br>
 
 ```
 FineEnvs/
@@ -411,6 +442,8 @@ FineEnvs/
 
 Inside a project the folders always mean the same thing: `envs/` (implementations, shared logic in
 `core/`), `train/` (configs + launch), `notebooks/`, `results/`.
+
+</details>
 
 ---
 
